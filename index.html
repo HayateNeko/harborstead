@@ -685,7 +685,7 @@ const save=()=>{if(visiting)return false;if(!away)city.lastSeen=Date.now();try{l
 function sanitizeCity(){
  const ok=k=>/^-?\d+,-?\d+$/.test(k),tiles={},gone={coconut:600,juice:800,icecream:700,hut:1100,bungalow:1400,pineapple:2200,shells:1200,fishmarket:1800,lifeguard:900,lounge:650,torches:500,pool:2600,totem:750,light:3200,volcano:5000,museum:4200,aquarium:6000,resort:9000,tiki:900,surf:1500};
  for(const e of Object.values(city.tiles||{}))if(gone[e?.t])city.cash+=gone[e.t];
- for(const [k,e] of Object.entries(city.tiles||{}))if(ok(k)&&e&&(['old','station','power','plant'].includes(e.t)||defs[e.t]?.price)){e.lv=clamp(Math.floor(e.lv)||1,1,9);tiles[k]=e}
+ for(const [k,e] of Object.entries(city.tiles||{}))if(ok(k)&&e&&(['old','station','power','plant','fire','police','hotel','bus','metro'].includes(e.t)||defs[e.t]?.price)){e.lv=clamp(Math.floor(e.lv)||1,1,9);tiles[k]=e}
  city.tiles=tiles;
  for(const m of ['lines','tracks'])city[m]=Object.fromEntries(Object.keys(city[m]&&typeof city[m]==='object'?city[m]:{}).filter(ok).map(k=>[k,true]));
  for(const k in city.tracks)if(city.tiles[k]?.t==='road'){const [x,z]=k.split(',').map(Number);if((roadAt(x-1,z)||roadAt(x+1,z))&&(roadAt(x,z-1)||roadAt(x,z+1))){delete city.tracks[k];city.cash+=90}}
@@ -2518,7 +2518,7 @@ function tick(){
  if(visiting)return;let here=false,done=0;
  for(const t of [city.tiles,...Object.values(city.others||{}).map(o=>o.tiles)])for(const e of Object.values(t))if(e.build&&e.build<=Date.now()){delete e.build;done++;if(t===city.tiles)here=true}
  if(done){const bonus=Math.random()<.08;give({shells:2*done,...(bonus?{hammers:1}:{})});if(here)changed();save();notify(`Construction finished! +${2*done} 🐚${bonus?' and a Golden Hammer 🔨':''}`)}
- crew.textContent=`👷 ${sites().length}/${workers()} · 💎 ${wallet().gems} · 🔨 ${wallet().hammers}`;
+ crew.textContent=`👷${sites().length}/${workers()}`;
  if(treasure.hidden&&Date.now()>nextTreasure){treasure.hidden=false;treasure.textContent=(season()?token():'🎁')+' Catch treasure'}
 }
 treasure.onclick=()=>{const r=Math.random(),win=r<.4?{shells:5}:r<.55?{gems:1}:r<.6?{hammers:1}:r<.75?{cash:500}:season()?{tokens:3}:{shells:8};give(win);notify('You found '+Object.entries(win).map(label).join(' + '));treasure.hidden=true;nextTreasure=Date.now()+60000+Math.random()*60000;save();updateUI()};
@@ -2770,22 +2770,37 @@ setInterval(()=>{if(visiting||city.paused||document.hidden||window.introActive||
  const [k,e]=all[Math.floor(Math.random()*all.length)];e.fire=true;changed();
  if(near(k,live('fire',powerGrid()&&stats()),8)){notify('Fire! The fire crew is on the way.');setTimeout(()=>douse(e),8000)}else notify('Fire! Tap the burning building to put it out ($300).')},90000);
 setTimeout(()=>{for(const e of Object.values(city.tiles))delete e.fire},0);
-const n=t=>built(t).length,lv=()=>Math.max(1,...Object.values(city.tiles).map(e=>e.lv||1)),caught=()=>Object.values(city.fish||{}).reduce((a,v)=>a+v,0);
+const n=t=>built(t).length,lv=()=>Math.max(1,...Object.values(city.tiles).map(e=>e.lv||1));
 const IQ=[[1,'Aloha','Coco: “Visitors need somewhere to sleep!”',()=>n('hotel'),1,2000],[1,'Shade and sand','Coco: “Decorate the isle.”',()=>Object.keys(city.tiles).filter(k=>/oak|pine|blossom|umbrella|boat|flowers/.test(city.tiles[k].t)).length,8,2500],[1,'Safe shores','Coco: “Build a fire station.”',()=>n('fire'),1,3000],[1,'Island life','Coco: “Welcome 40 residents.”',()=>city.pop,40,6000],
  [2,'Big city','Max: “A metro will keep us moving.”',()=>n('metro'),1,5000],[2,'Law and order','Max: “We need police.”',()=>n('police'),1,3000],[2,'Sky high','Max: “Take a building to level 5.”',lv,5,8000],[2,'Metropolis','Max: “Reach 100 residents.”',()=>city.pop,100,12000]];
-const ACH=[['First cast','Catch a fish',()=>caught()>0],['Angler','Catch 25 fish',()=>caught()>=25],['Full net','Find all 6 fish',()=>Object.keys(city.fish||{}).length>=6],['Neighborhood','50 residents',()=>city.pop>=50],['Tycoon','Hold $50,000',()=>city.cash>=50000],['Top floor','A level 5 building',()=>lv()>=5],['Hospitality','Open a hotel',()=>n('hotel')>0],['First responders','Fire and police stations',()=>n('fire')&&n('police')],['Commuter','Bus stop and metro',()=>n('bus')&&n('metro')],['Gardener','20 trees',()=>n('oak')+n('pine')+n('blossom')>=20]];
+const ACH=[['Neighborhood','50 residents',()=>city.pop>=50],['Tycoon','Hold $50,000',()=>city.cash>=50000],['Top floor','A level 5 building',()=>lv()>=5],['Hospitality','Open a hotel',()=>n('hotel')>0],['First responders','Fire and police stations',()=>n('fire')&&n('police')],['Commuter','Bus stop and metro',()=>n('bus')&&n('metro')],['Gardener','20 trees',()=>n('oak')+n('pine')+n('blossom')>=20]];
 setInterval(()=>{if(visiting)return;city.ach||={};ACH.forEach(([name,,ok])=>{if(!city.ach[name]&&ok()){city.ach[name]=1;give({gems:1});save();notify(`Achievement: ${name} +1 💎`)}})},3000);
 const journal=()=>{city.iq||={};const s=stats(),isle=city.island||0;
  showDialog(`<h2 id="dialogTitle">Harbor journal</h2><p>Tourists today: ${s.tourists}</p><h3>Island quests</h3>${isle?IQ.map((q,i)=>q[0]!==isle?'':`<p><b>${q[1]}</b> ${q[2]} (${Math.min(q[3](),q[4])}/${q[4]}) <button class="toggle" data-iq="${i}" ${city.iq[i]||q[3]()<q[4]?'disabled':''}>${city.iq[i]?'Done':currency(q[5])}</button></p>`).join(''):'<p>Sail to Palm Isle or Metro Isle for new quests.</p>'}<h3>Achievements</h3>${ACH.map(([a,d])=>`<p>${city.ach?.[a]?'🏆':'🔒'} <b>${a}</b>: ${d}</p>`).join('')}`);
  $$('[data-iq]').forEach(el=>el.onclick=()=>{const i=el.dataset.iq;if(city.iq[i])return;city.iq[i]=1;city.cash+=IQ[i][5];save();updateUI();journal()})};
-const FISH=[['Sardine',40,20],['Mackerel',25,40],['Snapper',18,80],['Tuna',10,200],['Swordfish',5,500],['Golden koi',2,2000]];
-const fishing=()=>{showDialog(`<h2 id="dialogTitle">Fishing pier</h2><p id="fishMsg">Cast, then tap Reel when you see the bite.</p><button class="primary" id="cast">Cast</button><p>${FISH.map(([f])=>`${f}: ${city.fish?.[f]||0}`).join(' · ')}</p>`);
- const btn=$('#cast'),msg=$('#fishMsg');let state=0,timer;
- btn.onclick=()=>{if(state===0){state=1;btn.textContent='Reel';msg.textContent='Waiting…';timer=setTimeout(()=>{state=2;msg.textContent='❗ BITE!';timer=setTimeout(()=>{state=0;btn.textContent='Cast';msg.textContent='It got away.'},900)},1500+Math.random()*3500);return}
-  clearTimeout(timer);const hit=state===2;state=0;btn.textContent='Cast';if(!hit){msg.textContent='Too soon!';return}
-  let r=Math.random()*100;const [f,,v]=FISH.find(q=>(r-=q[1])<=0)||FISH[0];(city.fish||={})[f]=(city.fish[f]||0)+1;city.cash+=v;save();updateUI();msg.textContent=`You caught a ${f}! +${currency(v)}`}};
-for(const [text,fn] of [['📖 Journal',journal],['🎣 Fish',fishing]]){const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=()=>{if(!visiting)fn()};hud.append(el)}
+for(const [text,fn] of [['📖 Journal',journal]]){const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=()=>{if(!visiting)fn()};hud.append(el)}
 }
+/* ---- Side box buttons and treasure popup ---- */
+{const rail=$('#zoomIn').parentNode;
+for(const el of [...hud.children]){if(el===treasure)continue;const name=el===crew?'Builders and wallet':'Harbor journal';
+ if(el!==crew)el.textContent=el.textContent.split(' ')[0];el.className='icon-btn mine';el.title=name;el.setAttribute('aria-label',name);rail.append(el)}
+crew.style.fontSize='12px';
+const st=document.createElement('style');st.textContent=`html .rail{display:grid!important;grid-template-columns:auto auto;gap:4px}
+body[data-visiting] .rail .mine{display:none}
+html .hud{left:50%;top:calc(var(--hdr,80px) + 8px);transform:translateX(-50%);z-index:60}
+html #treasure{padding:12px 20px;font-size:16px;white-space:nowrap;border:2px solid #fff;box-shadow:0 6px 18px #0005;animation:drop .4s ease-out}
+@keyframes drop{from{translate:0 -30px;opacity:0}}
+@media(prefers-reduced-motion:reduce){html #treasure{animation:none}}`;document.head.append(st)}
+/* ---- Build times ---- */
+{const fmt=s=>s<60?`${s}s`:`${Math.floor(s/60)}m${s%60?` ${s%60}s`:''}`,time=n=>SECS[n]?fmt(SECS[n]):'Instant';
+const tools0=renderTools;renderTools=()=>{tools0();for(const el of $$('#tools [data-tool]')){const n=el.dataset.tool;if(!defs[n]?.price)continue;const note=document.createElement('span');note.className='tool-note';note.textContent='⏱ '+time(n);el.append(note)}};
+const info0=updateToolInfo;updateToolInfo=()=>{info0();const el=$('#toolInfo');if(defs[tool]?.price&&!moving&&!locked(tool)){el.textContent+=` · ⏱ ${time(tool)}`;el.title=el.textContent}};
+const left=e=>'⏱ '+fmt(Math.max(0,Math.ceil((e.build-Date.now())/1000)));
+const draw=()=>{const box=$('#markers');box.querySelectorAll('.timer-pin').forEach(n=>n.remove());
+ for(const [k,e] of Object.entries(city.tiles)){if(!e.build)continue;const [x,z]=tileXY(k),[w,h]=shape(e),el=document.createElement('span');el.className='world-pin timer-pin';el.textContent=left(e);el.world=[(x+(w-1)/2)*CELL,2.6,(z+(h-1)/2)*CELL];el.tile=k;box.append(el)}positionPins()};
+const rebuild0=rebuild;rebuild=(...a)=>{rebuild0(...a);draw()};
+setInterval(()=>{for(const el of $('#markers').querySelectorAll('.timer-pin')){const e=city.tiles[el.tile];if(e?.build)el.textContent=left(e)}},500);
+const st=document.createElement('style');st.textContent='#markers .timer-pin{width:auto;height:auto;min-width:0;min-height:0;padding:3px 8px;border:2px solid #fff;border-radius:10px;background:#274b3f;color:#fff;font:700 12px inherit;white-space:nowrap;pointer-events:none}#markers .timer-pin[hidden]{display:none}';document.head.append(st)}
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
