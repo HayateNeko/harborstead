@@ -1,761 +1,586 @@
-HarborStead
+# HarborStead
 
-A cozy island city builder that runs in your browser.
+**A cozy island city builder that runs in your browser.**
 
-Play: https://hayateneko.github.io/HarborStead/
+**Play:** https://hayateneko.github.io/HarborStead/
 
-Clear the old cottages, lay roads, run power, welcome residents and grow your harbor across three unique islands. Build a thriving coastal town, manage its economy, attract tourists, keep residents happy and discover everything your islands have to offer.
+Clear the old cottages, lay roads, run power, welcome residents and grow your harbor across three islands. Manage a coastal town, keep residents happy, attract tourists, explore in first person and discover everything your islands have to offer. Rosie, your island guide, walks you through your first steps.
 
-Rosie, your island guide, walks you through your first steps. HarborStead is by Neko Games.
+**HarborStead is by Neko Games.**
 
-Contents
+## Contents
 
-* Features
-* Getting started
-* Controls
-* The interface
-* Building
-* Power
-* Residents and happiness
-* Money and tourism
-* Quests and achievements
-* Expansion
-* Islands
-* Weather
-* Workers, currencies and rewards
-* Fishing
-* Holiday events
-* HarborView
-* Photo mode
-* Sharing, saving and backups
-* Settings
-* Sound and music
-* Technical details
-* Known issues
-* Credits and licenses
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Controls](#controls)
+- [The interface](#the-interface)
+- [Building](#building)
+- [Power](#power)
+- [Residents and happiness](#residents-and-happiness)
+- [Money and tourism](#money-and-tourism)
+- [Quests and achievements](#quests-and-achievements)
+- [Expansion](#expansion)
+- [Islands](#islands)
+- [Weather](#weather)
+- [Workers, currencies and rewards](#workers-currencies-and-rewards)
+- [Fishing](#fishing)
+- [Holiday events](#holiday-events)
+- [HarborView](#harborview)
+- [Photo mode](#photo-mode)
+- [Sharing, saving and backups](#sharing-saving-and-backups)
+- [Settings](#settings)
+- [Sound and music](#sound-and-music)
+- [Technical details](#technical-details)
+- [Known issues](#known-issues)
+- [Credits and licenses](#credits-and-licenses)
 
-Features
+## Features
 
-* 3D islands with day and night lighting, animated sea, buildings, trees, cars, trains, boats and walking residents.
-* Three unique islands: Founding Isle, Palm Isle and Metro Isle.
-* 15 main story quests and 8 additional island quests.
-* Named residents with individual needs, happiness and pets.
-* Roads, power grids, railways, airports and renewable energy.
-* Five building upgrade levels.
-* Fire incidents, fire stations and emergency services.
-* Hotels, tourists and additional tourism income.
-* Bus stops and metro stations.
-* Fishing with six collectible fish.
-* Ten achievements with gem rewards.
-* Seven weather types and eight holiday events.
-* Seven-day login gifts with three rotating reward sets.
-* Workers, Golden Hammers, shells, gems and event tokens.
-* First-person exploration with HarborView.
-* Resident conversations, requests and building wishes.
-* Customizable town names, flags and building appearances.
-* Photo mode with screenshot export.
-* Island codes for visiting friends and downloadable text backups.
-* Mouse, keyboard, touch and controller support.
+- 3D island city with a day and night cycle, animated sea, cars, boats, trains and walking residents.
+- Three distinct islands: Founding Isle, Palm Isle and Metro Isle.
+- Rosie-led story quests, plus island-specific quests.
+- Named residents with individual needs, happiness and pets.
+- Roads, power grids, railways, airports and renewable energy.
+- Building upgrades, including up to level 5 for regular buildings.
+- Fire incidents, fire stations and police stations.
+- Hotels, tourists and tourism income.
+- Bus stops and metro stations.
+- Fishing with six collectible fish.
+- Ten achievements with gem rewards.
+- Seven weather types and eight holiday events.
+- Workers, Golden Hammers, shells, gems and event tokens.
+- Seven-day login gifts with three rotating reward sets.
+- First-person exploration with HarborView and resident conversations.
+- Custom town names and flags, building paint and photo mode.
+- Island codes for visiting friends, plus downloadable text backups.
+- Mouse, keyboard, touch and controller support.
 
-Getting started
+## Getting started
 
-1. Open the game link above. A modern browser with WebGL support is required.
+1. Open the [game](https://hayateneko.github.io/HarborStead/) in a modern browser. WebGL is required.
 2. Name your town (up to 20 characters).
 3. Choose one of eight flag colors and an emblem: Anchor, Star, Sun, Fish, Heart or Paw.
-4. Meet Rosie and follow the quest journal to learn how to build your island.
+4. Meet Rosie and follow the quest journal. **Show me how** highlights the next button to press.
 
-Starting resources
+You start with:
 
-* Treasury: $12,500
-* Tax rate: 8%
-* Starting residents: 0
-* Starting happiness: 72%
-* Starting power: 24 units
-* Workers: 2
-* Golden Hammers: 1
+- **$12,500** in the treasury.
+- An **8%** local tax rate.
+- The old harbor road.
+- A power station on the west shore.
+- Three abandoned cottages.
+- **2 workers** and **1 Golden Hammer**.
+- Starting town happiness of **72%**.
 
-You begin with an old harbor road, a power station on the west shore and three abandoned cottages.
+### Core rules
 
-Core rules
+- Working buildings need a road connected to the harbor road network.
+- Most working buildings also need a live power line within two tiles.
+- Power poles can connect to other poles up to two tiles apart.
+- Homes receive power priority when supply is limited.
+- One in-game day lasts 60 seconds at 1× speed.
 
-* Working buildings need a road connected to the harbor road network.
-* Most working buildings also need a live power line within two tiles.
-* Power lines can connect to other poles up to two tiles apart.
-* Homes receive power priority when supply is limited.
-* One in-game day lasts 60 seconds at 1× speed.
+Click your town name later to change its name or flag.
 
-Click your town name and flag to edit them later.
+## Controls
 
-Controls
+### Mouse and keyboard
 
-Mouse and keyboard
-
-Input	Action
-Click	Use the selected tool
-Drag	Pan the map
-Scroll	Zoom
-W / A / S / D	Pan
-Arrow keys	Move the tile cursor
-Enter / Space	Use the tool on the selected tile
-R	Rotate a building
-Ctrl / Cmd + Z	Undo (up to 35 edits)
-M	Mute or unmute
-Esc	Cancel a move, leave a menu or exit a view
-Shift + drag	Pan while Drag to place is enabled
+| Input | Action |
+|---|---|
+| Click | Use the selected tool |
+| Drag | Pan the map |
+| Scroll | Zoom |
+| `W` `A` `S` `D` | Pan |
+| Arrow keys | Move the tile cursor (when the map is focused) |
+| `Enter` / `Space` | Use the tool on the selected tile |
+| `R` | Rotate a new building, or select the Rotate tool |
+| `Ctrl` / `Cmd` + `Z` | Undo (up to 35 edits) |
+| `M` | Mute or unmute |
+| `Esc` | Cancel a move, leave a menu or view |
+| `Shift` + drag | Pan while Drag to place is on |
 
 Number shortcuts:
 
-Key	Tool
-1	Inspect
-2	Road
-3	Homes
-4	Market
-5	Clinic
-6	Park
-7	Town hall
-8	Demolish
-9	Power line
-0	Workshop
+| Key | Tool | Key | Tool |
+|---|---|---|---|
+| `1` | Inspect | `6` | Park |
+| `2` | Road | `7` | Town hall |
+| `3` | Homes | `8` | Demolish |
+| `4` | Market | `9` | Power line |
+| `5` | Clinic | `0` | Workshop |
 
-Touch
+### Touch
 
-* Tap to build.
-* Drag to pan.
-* Pinch to zoom.
-* Pull up the bottom build drawer to access building categories.
-* Use the touch layout option in Settings if needed.
+- Tap to build, drag to pan and pinch to zoom.
+- Pull up the drawer at the bottom to open the build menu.
+- Enable or disable the touch layout in Settings.
 
-Controller
+### Controller
 
-Button	Action
-Left stick / D-pad	Move the cursor or menu selection
-Right stick	Zoom
-A	Use or select
-B	Back or return to Inspect
-Y	Build menu
-X	Quest journal
-LB	Undo
-RB	Rotate
-RT	Navigate on-screen buttons
-View	HarborView
-Menu / Options	Settings
+| Button | Action |
+|---|---|
+| Left stick / D-pad | Move the cursor or menu selection |
+| Right stick up/down | Zoom |
+| A | Use or select |
+| B | Back, or return to Inspect |
+| Y | Build menu |
+| X | Quest journal |
+| LB | Undo (previous tab in the build menu) |
+| RB | Rotate (next tab in the build menu) |
+| RT | Navigate on-screen buttons |
+| View | HarborView |
+| Menu / Options | Settings |
 
-The interface
+## The interface
 
-Top bar
+- **Top bar:** Treasury (opens the city report), Residents (opens the journal), Power (inspects the station), Happiness, day and time, pause, speed (1×, 2×, 3×) and settings.
+- **Camera controls:** HarborView, zoom in, zoom out, rotate 90°, recenter, sound and photo mode.
+- **Minimap:** Shows land, buildings, power lines, tracks and your current view.
+- **City report:** Shows income, housing, jobs, power and road totals. It includes Standard, Power and Roads map views.
+- **Build menu:** Manage, Roads, Buildings, Decor, Customize, Power and Transit tabs. Demolish stays pinned.
+- **Builders and Wallet:** Shows construction progress, worker availability and your special currencies.
+- **Harbor Journal:** Tracks island quests and achievements, and shows today's tourist count.
+- **Fishing pier:** Opens the fishing minigame.
+- **Treasure:** A periodic button lets you collect a surprise reward.
 
-* Treasury: View your available money and city report.
-* Residents: Open the resident journal.
-* Power: Inspect your power station and upgrade its capacity.
-* Happiness: Monitor resident satisfaction.
-* Day and time: Track the simulation.
-* Pause and speed: Control the simulation at 1×, 2× or 3×.
-* Settings: Customize your game.
+## Building
 
-Camera controls
+### Manage tools
 
-HarborView, zoom in, zoom out, rotate, recenter, sound and photo mode.
+| Tool | What it does |
+|---|---|
+| Inspect | View a lot or resident, and upgrade buildings |
+| Move | Relocate a building for free |
+| Rotate | Turn a building 90° for free |
+| Residents | Open the resident journal |
+| Expand | Buy new land |
+| Demolish | Remove buildings, roads, power lines and tracks |
 
-Build menu
+Demolishing refunds 30% of a building's price, $12 for a power line and $25 for a track.
 
-Seven categories:
+**Drag to place** lays a run of tiles in one stroke. **Undo** reverses recent edits.
 
-* Manage
-* Roads
-* Buildings
-* Decor
-* Customize
-* Power
-* Transit
+### Roads and rail
 
-The menu also includes Undo, Rotate and Drag to place.
+| Item | Price | Notes |
+|---|---:|---|
+| Road | $65 | Connects buildings to the harbor |
+| Train track | $90 | May cross a straight road |
 
-Additional interface buttons
+Lines of three or more connected track tiles run trains. Each running line earns $40 a day and gives nearby residents +5 happiness.
 
-* Builders and Wallet: Manage workers, construction and currencies.
-* Catch treasure: Collect occasional rewards.
-* Fish: Open the fishing activity.
-* Journal: View island quests and achievements.
-* Island ferry: Travel between islands.
+### Buildings
 
-Building
+| Building | Price | Size | Power | Jobs | Build time | Notes |
+|---|---:|---:|---:|---:|---:|---|
+| Homes | $360 | 1×1 | 2 | – | 30 s | Houses 8 residents per level |
+| Market | $620 | 2×2 | 3 | 6 | 90 s | Groceries |
+| Park | $210 | 4×4 | – | – | 6 min | Leisure |
+| Garden | $175 | 2×1 | – | – | 15 s | Leisure; no road needed |
+| Café | $520 | 2×1 | 2 | 3 | 60 s | Leisure; +$30 a day per level |
+| Town hall | $1,100 | 3×2 | 4 | 5 | 8 min | $4 daily upkeep |
+| Clinic | $860 | 2×1 | 3 | 4 | 3 min | Healthcare; $3 daily upkeep |
+| Workshop | $940 | 3×1 | 5 | 10 | 2 min | Skilled jobs |
+| Library | $740 | 2×1 | 3 | 4 | 4 min | Leisure |
+| Swimming pool | $1,800 | 4×4 | – | – | 5 min | Includes changing house and diving deck |
+| Fire station | $1,500 | 2×2 | 4 | – | 1 min | Puts out fires within 8 tiles |
+| Police station | $1,400 | 2×1 | 3 | – | 1 min | Adds happiness to homes within 8 tiles |
+| Harbor hotel | $2,400 | 2×2 | 6 | – | 2 min | Needs road access and power; brings tourists |
 
-Manage tools
+Powered buildings can be upgraded. Each level increases housing or jobs and also increases power use. Regular buildings can be upgraded to level 5.
 
-Tool	What it does
-Inspect	View building information, residents and upgrades
-Move	Relocate buildings for free
-Rotate	Turn buildings 90° for free
-Residents	Open the resident journal
-Expand	Purchase additional land
-Demolish	Remove buildings, roads, lines and tracks
+### Emergency services
 
-Demolishing refunds 30% of a building’s original price, $12 per power line and $25 per train track.
+Fires can break out in buildings. A working fire station puts out fires within eight tiles. If you handle a fire yourself, select the burning building and pay $300 to extinguish it.
 
-Drag to place lets you place multiple consecutive tiles in one stroke. Undo reverses recent edits.
+A working police station adds happiness to homes within eight tiles.
 
-Roads and railways
+### Transit
 
-Item	Price	Notes
-Road	$65	Connects buildings to the harbor
-Train track	$90	Can cross a straight road
+| Building | Price | Size | Power | Jobs | Unlock | Daily income | Build time |
+|---|---:|---|---:|---:|---|---:|---:|
+| Train station | $3,400 | 4×2 | 10 | 14 | 48 residents, 2 expansions | $90 | 10 min |
+| Airport | $5,800 | 6×3 | 16 | 22 | 80 residents, 3 expansions | $180 | 15 min |
+| Bus stop | $250 | 1×1 | – | – | Available | $25 | 10 s |
+| Metro station | $4,200 | 2×2 | 8 | – | Metro Isle | $120 | 3 min |
 
-Connected railway lines of three or more tiles can operate trains.
+Bus stops improve happiness for homes within four tiles. Metro stations improve happiness for homes within eight tiles.
 
-Each running railway line earns $40 per day and provides nearby residents with +5 happiness.
+### Decor
 
-Buildings
+| Item | Price | Item | Price |
+|---|---|---|---|
+| Bench | $60 | Hedge | $40 |
+| Street lamp | $80 | Boulders | $40 |
+| Oak tree | $90 | Barrels | $45 |
+| Pine tree | $90 | Crates | $45 |
+| Blossom tree | $120 | Anchor monument | $180 |
+| Bush | $30 | Buoy | $50 |
+| Flower bed | $50 | Rowboat | $150 |
+| Fountain | $400 | Café umbrella | $110 |
+| Statue | $350 | Picnic table | $80 |
+| Picket fence | $25 | Market cart | $160 |
+| Mailbox | $35 | Town clock | $260 |
+| Signpost | $35 | Fire pit | $70 |
 
-Building	Price	Size	Power	Jobs	Build time
-Homes	$360	1×1	2	–	30 s
-Market	$620	2×2	3	6	90 s
-Park	$210	4×4	–	–	6 min
-Garden	$175	2×1	–	–	15 s
-Café	$520	2×1	2	3	60 s
-Town hall	$1,100	3×2	4	5	8 min
-Clinic	$860	2×1	3	4	3 min
-Workshop	$940	3×1	5	10	2 min
-Library	$740	2×1	3	4	4 min
-Swimming pool	$1,800	4×4	–	–	5 min
-Fire station	$1,500	2×2	4	–	1 min
-Police station	$1,400	2×1	3	–	1 min
-Harbor hotel	$2,400	2×2	6	–	2 min
+### Customize
 
-New emergency services
+**Paint** recolors a building, road or plot. Choose a primary color, a secondary color and a texture: smooth, brick, siding, tile or stucco. Reset restores the original look.
 
-* Fire stations automatically respond to fires within eight tiles.
-* Police stations improve happiness for nearby residents.
-* If a building catches fire and no fire station can reach it, you can manually extinguish it for $300.
+## Power
 
-Hotels and tourism
+| Source | Price | Size | Output | Unlock | Build time |
+|---|---:|---|---:|---|---:|
+| Power station | Provided | 2×4 | 24 per level | From the start | – |
+| Solar farm | $1,500 | 2×2 | 12 | 1 expansion | 45 s |
+| Wind turbine | $2,600 | 2×2 | 24 | 2 expansions | 75 s |
+| Tidal generator | $4,600 | 3×2 | 48 | 3 expansions | 2.5 min |
 
-Hotels provide rooms for tourists. The number of tourists depends on available rooms and island attractions.
+- Power lines cost $40.
+- Poles link up to two tiles apart.
+- Buildings need to be within two tiles of a live power line.
+- Renewable generators must connect to the power grid.
+- When supply is short, homes are powered first.
+- Storms reduce power output by 30%; heatwaves increase demand by 25%, and snow increases demand by 20%.
 
-Tourists generate $6 each per day.
+Power station upgrades add 24 units. The first upgrade costs $1,200, and each later upgrade costs $400 more than the previous one. Power stations cannot be demolished.
 
-Decorations, parks and public transport help attract visitors.
+## Residents and happiness
 
-Building upgrades
+Residents have names and five needs. Each resident has one priority need that counts for more.
 
-Powered buildings can be upgraded up to level 5.
+| Need | Met by | Range in tiles |
+|---|---|---:|
+| Electricity | A powered home | – |
+| Groceries | Powered market | 7 |
+| Leisure | Park or library | 6 |
+| Leisure | Garden or café | 4 |
+| A job | Any building with an available job | 10 |
+| Healthcare | Powered clinic | 8 |
 
-Each upgrade:
+### Happiness
 
-* Costs 85% of the original building price multiplied by its current level.
-* Adds another level of housing or jobs.
-* Increases power consumption.
-* Makes buildings taller in appearance.
+Individual happiness starts at 42. A need being met adds 9 points, or 19 if it is the resident's priority need.
 
-Homes can accommodate eight residents per level.
-
-Transit
-
-Building	Price	Size	Power	Jobs	Unlock	Daily income
-Train station	$3,400	4×2	10	14	48 residents, 2 expansions	$90
-Airport	$5,800	6×3	16	22	80 residents, 3 expansions	$180
-Bus stop	$250	1×1	–	–	Available	$25
-Metro station	$4,200	2×2	8	–	Metro Isle	$120
-
-Bus stops improve happiness for homes within four tiles.
-
-Metro stations improve happiness for homes within eight tiles.
-
-Decor
-
-Item	Price	Item	Price
-Bench	$60	Hedge	$40
-Street lamp	$80	Boulders	$40
-Oak tree	$90	Barrels	$45
-Pine tree	$90	Crates	$45
-Blossom tree	$120	Anchor monument	$180
-Bush	$30	Buoy	$50
-Flower bed	$50	Rowboat	$150
-Fountain	$400	Café umbrella	$110
-Statue	$350	Picnic table	$80
-Picket fence	$25	Market cart	$160
-Mailbox	$35	Town clock	$260
-Signpost	$35	Fire pit	$70
-
-Decorations also contribute to nearby residents’ happiness.
-
-Customize
-
-Use Paint to recolor buildings, roads and plots.
-
-Choose:
-
-* Primary color.
-* Secondary color.
-* Texture: Smooth, Brick, Siding, Tile or Stucco.
-
-Reset restores the original appearance.
-
-Power
-
-Source	Price	Size	Output	Unlock	Build time
-Power station	Provided	2×4	24 per level	Starting island	–
-Solar farm	$1,500	2×2	12	1 expansion	45 s
-Wind turbine	$2,600	2×2	24	2 expansions	75 s
-Tidal generator	$4,600	3×2	48	3 expansions	2.5 min
-
-Power lines cost $40.
-
-* Poles connect to other poles up to two tiles apart.
-* Buildings must be within two tiles of a live power line.
-* Renewable generators must connect to the existing grid.
-* Homes receive priority when electricity is limited.
-
-Power station upgrades add 24 units of capacity.
-
-The first upgrade costs $1,200, with each subsequent upgrade costing $400 more.
-
-Power stations cannot be demolished.
-
-Weather can also affect electricity production and demand.
-
-Residents and happiness
-
-Residents have names, five individual needs and one priority need.
-
-Need	Met by	Range
-Electricity	A powered home	–
-Groceries	Powered market	7 tiles
-Leisure	Park or library	6 tiles
-Leisure	Garden or café	4 tiles
-A job	Available employment	10 tiles
-Healthcare	Powered clinic	8 tiles
-
-Happiness
-
-Happiness starts at 42 for individual residents, while the new town begins at 72%.
-
-* A satisfied normal need adds 9 points.
-* A satisfied priority need adds 19 points.
-* Every tax point above 8% subtracts 2 points.
-* Every tax point below 8% adds 2 points.
-* Trains and public transport improve happiness.
-* Weather and emergency incidents can reduce happiness.
+- Each tax point above 8% subtracts 2 points.
+- Each tax point below 8% adds 2 points.
+- Nearby running trains, decorations and public transport can improve happiness.
+- Storms, heatwaves, tornadoes and active fires can reduce happiness.
 
 Happiness ranges from 15 to 100.
 
-Population growth
+### Population growth
 
-* Up to eight new residents can arrive each day.
-* Powered homes fill faster and provide more available housing.
-* Unpowered homes have reduced growth capacity.
-* High taxes and low happiness slow population growth.
-* Below 36% happiness, residents begin leaving.
+- Up to 8 new residents can arrive each day.
+- Powered homes fill faster and provide more housing capacity.
+- Unpowered homes hold fewer newcomers.
+- High taxes and low happiness reduce population growth.
+- Below 36% happiness, residents start to leave.
 
-Resident pets
+Some residents have a dog or cat. Tap a resident on the map or open the journal to see their needs and pet.
 
-Some residents have a dog or cat.
-
-Open the resident journal or inspect a resident to see their name, needs, happiness and pet.
-
-Money and tourism
+## Money and tourism
 
 Daily income comes from:
 
-* Resident taxes (0–20%).
-* $4 per employed resident.
-* A $15 base income.
-* Cafés.
-* Train stations.
-* Airports.
-* Railway lines.
-* Bus stops and metro stations.
-* Tourism.
-* Weather bonuses.
+- Residents, based on the local tax rate (0–20%).
+- $4 per employed resident, plus a $15 base.
+- Cafés, train stations, airports and running rail lines.
+- Bus stops and metro stations.
+- Tourists staying at hotels.
+- Weather effects and special weather bonuses.
 
-Town halls and clinics have daily upkeep costs.
+Town halls and clinics have daily upkeep. Daily income is never below $15.
 
-Daily income never falls below $15.
+### Hotels and tourists
 
-Offline earnings
+Working hotels provide tourist rooms. The game calculates tourist numbers from available hotel rooms and island attractions. Tourists generate $6 each per day.
 
-Your town continues earning money while you are away.
+### Offline earnings
 
-* You must be away for at least 60 seconds.
-* Earnings are calculated at 25% of one day’s clear-weather income per real minute.
-* Maximum offline payout: $25,000.
+After at least 60 seconds away, you earn 25% of a day's clear-weather income for each real minute, up to **$25,000**.
 
-Quests and achievements
+## Quests and achievements
 
-Main story quests
+### Main story quests
 
-HarborStead includes 15 main story quests guided by Rosie.
+Rosie guides you through the main story. Follow the quest journal to see the current goal, progress, reward and suggested tool.
 
-#	Quest	Goal	Reward
-1	A Fresh Start	Clear 3 cottages	$600
-2	Paving the Way	Add 4 connected road tiles	$450
-3	Home on the Coast	Build 3 roadside homes	$700
-4	Lighting the Harbor	Power 3 homes	$650
-5	A Place to Gather	2 markets and 1 park	$950
-6	A Town of Our Own	Town hall and 24 residents	$1,800
-7	More Watts	Upgrade the power plant	$1,150
-8	A Wider Shore	Expand the island	$1,600
-9	Healthy Neighbors	Build a working clinic	$1,000
-10	Island Makers	Build a working workshop	$1,100
-11	A Quiet Corner	Build a working library	$950
-12	Room for Rail	48 residents and 2 expansions	$2,700
-13	All Aboard	Build a working train station	$4,300
-14	Runway Plans	80 residents and 3 expansions	$4,700
-15	Cleared for Takeoff	Build a working airport	$6,800
+| # | Quest | Goal | Reward |
+|---:|---|---|---:|
+| 1 | A Fresh Start | Clear 3 cottages | $600 |
+| 2 | Paving the Way | Add 4 connected road tiles | $450 |
+| 3 | Home on the Coast | Build 3 roadside homes | $700 |
+| 4 | Lighting the Harbor | Power 3 roadside homes | $650 |
+| 5 | A Place to Gather | Build 2 roadside markets and a park | $950 |
+| 6 | A Town of Our Own | Build a town hall and reach 24 residents | $1,800 |
+| 7 | More Watts | Upgrade the power plant | $1,150 |
+| 8 | A Wider Shore | Expand the island | $1,600 |
+| 9 | Healthy Neighbors | Build a working clinic | $1,000 |
+| 10 | Island Makers | Build a working workshop | $1,100 |
+| 11 | A Quiet Corner | Build a working library | $950 |
+| 12 | Room for Rail | Reach 48 residents and expand twice | $2,700 |
+| 13 | All Aboard | Build a working train station | $4,300 |
+| 14 | Runway Plans | Reach 80 residents and expand three times | $4,700 |
+| 15 | Cleared for Takeoff | Build a working airport | $6,800 |
 
-After completing the main story, continue building freely.
+After the main story, continue building in free build.
 
-Island quests
+### Island quests
 
-Palm Isle and Metro Isle each have four additional quests.
+Palm Isle and Metro Isle each have four additional quests. Open the Harbor Journal while visiting the relevant island to track and claim them.
 
-Palm Isle
+**Palm Isle**
 
-Quest	Goal	Reward
-Aloha	Build a hotel	$2,000
-Shade and Sand	Place 8 qualifying decorations	$2,500
-Safe Shores	Build a fire station	$3,000
-Island Life	Reach 40 residents	$6,000
+| Quest | Goal | Reward |
+|---|---|---:|
+| Aloha | Build a hotel | $2,000 |
+| Shade and Sand | Place 8 qualifying decorations | $2,500 |
+| Safe Shores | Build a fire station | $3,000 |
+| Island Life | Reach 40 residents | $6,000 |
 
-Metro Isle
+**Metro Isle**
 
-Quest	Goal	Reward
-Big City	Build a metro station	$5,000
-Law and Order	Build a police station	$3,000
-Sky High	Upgrade a building to level 5	$8,000
-Metropolis	Reach 100 residents	$12,000
+| Quest | Goal | Reward |
+|---|---|---:|
+| Big City | Build a metro station | $5,000 |
+| Law and Order | Build a police station | $3,000 |
+| Sky High | Upgrade a building to level 5 | $8,000 |
+| Metropolis | Reach 100 residents | $12,000 |
 
-Open the Harbor Journal to track island quests and claim completed rewards.
+### Achievements
 
-Achievements
+There are ten achievements. Each one rewards **1 gem**.
 
-There are ten achievements to unlock.
+| Achievement | Requirement |
+|---|---|
+| First Cast | Catch a fish |
+| Angler | Catch 25 fish |
+| Full Net | Find all 6 fish types |
+| Neighborhood | Reach 50 residents |
+| Tycoon | Hold $50,000 |
+| Top Floor | Have a level 5 building |
+| Hospitality | Build a hotel |
+| First Responders | Build a fire station and police station |
+| Commuter | Build a bus stop and metro station |
+| Gardener | Plant 20 oak, pine or blossom trees |
 
-Achievement	Requirement
-First Cast	Catch a fish
-Angler	Catch 25 fish
-Full Net	Catch all 6 fish types
-Neighborhood	Reach 50 residents
-Tycoon	Hold $50,000
-Top Floor	Upgrade a building to level 5
-Hospitality	Open a hotel
-First Responders	Build fire and police stations
-Commuter	Build a bus stop and metro station
-Gardener	Plant 20 trees
+## Expansion
 
-Each achievement rewards 1 gem.
+Open **Expand** and tap an available plot. The expansion panel shows the requirements and price for each plot.
 
-Expansion
+- There are 14 initial plots around the island.
+- The first plot costs $1,500.
+- Each additional expansion increases the price by $1,100.
+- The population requirement starts at 16 and increases by 8 for each expansion.
+- Corner plots include a second power station. They cost $6,000 extra, require at least 6 previous expansions and need a neighboring plot.
 
-Open Manage → Expand and select an available plot.
+### Endless expansion
 
-* There are 14 initial plots around the island.
-* First expansion: $1,500.
-* Each additional expansion increases the price by $1,100.
-* Population requirement starts at 16 and increases by 8 for each expansion.
-* Corner plots include an additional power station.
-* Corner plots cost $6,000 extra, require six previous expansions and need an adjacent plot.
+After all 14 initial plots are purchased, enlarge the whole island again and again. The first additional expansion costs $25,000, then each one costs $10,000 more than the previous one.
 
-Endless expansion
+## Islands
 
-After purchasing the initial 14 plots, you can expand the entire island again and again.
+Press **Island ferry** to travel between the three islands.
 
-The first additional expansion costs $25,000, increasing by $10,000 each time.
+| Island | Look | Pass price | Residents needed |
+|---|---|---:|---:|
+| Founding Isle | Lighthouse and pine trees | Free | – |
+| Palm Isle | Turquoise water, palm trees and thatched beach buildings | $15,000 | 40 |
+| Metro Isle | Glass towers and bright lights | $40,000 | 80 |
 
-Islands
+A ferry pass is bought once. Cash, wallet and the day count are shared. Each island keeps its own land, buildings, residents and local development. Traveling clears the undo history.
 
-Use the Island Ferry to travel between your three islands.
+Buildings also take on island-specific appearances: Palm Isle has a tropical, thatched style, while Metro Isle gives buildings a modern city look. Upgrading buildings makes their Metro Isle towers taller.
 
-<PRIVATE_PERSON>
+## Weather
 
-Island	Appearance	Pass price	Residents needed
-Founding Isle	Lighthouse, pine trees and coastal cottages	Free	–
-Palm Isle	Turquoise water, palm trees and thatched beach buildings	$15,000	40
-Metro Isle	Glass towers, bright lights and a modern city atmosphere	$40,000	80
+Weather events can start after day 4, with a 17% chance on a clear day.
 
-Each island has its own:
+| Weather | Duration | Effect |
+|---|---|---|
+| Rain showers | 2–3 days | Each park and garden earns +$12 a day |
+| Storm | 1–2 days | Power output −30%, happiness −6 |
+| Heatwave | 2–3 days | Power demand +25%, happiness −4 |
+| Tornado | 1 day | Can destroy up to 3 power poles, happiness −8 |
+| Snow | 2–3 days | Power demand +20% |
+| Fog | 1–2 days | Rail line income halved |
+| Rainbow | 1 day | Follows rain or storm and gives one perk |
 
-* Land and buildings.
-* Residents.
-* Weather.
-* Expansion progress.
-* Local development.
+Rainbow perks: $800, happiness +8, power +25% or income +50%.
 
-Your cash, wallet, quests and day count are shared.
+Weather events can be turned off in Settings.
 
-Ferry passes are purchased once. Traveling between islands clears your undo history.
+## Workers, currencies and rewards
 
-Island appearances
+### Workers
 
-Palm Isle has tropical scenery and a warmer landscape.
+You begin with 2 workers and can hire up to 8. A building under construction occupies a worker and does not operate until construction is complete.
 
-Metro Isle features a modern city environment. Buildings appear as towers, with higher building levels making them taller.
+Hiring costs **5 gems and $2,000 multiplied by your current worker count**.
 
-Weather
+Open **Builders and Wallet** to see workers in use, construction timers and available currencies. You can also spend a Golden Hammer to finish a building instantly.
 
-Weather events can begin after day 4, with a 17% chance on a clear day.
+### Currencies
 
-Weather	Duration	Effect
-Rain showers	2–3 days	Parks and gardens earn +$12 per day
-Storm	1–2 days	Power output −30%, happiness −6
-Heatwave	2–3 days	Power demand +25%, happiness −4
-Tornado	1 day	Can destroy up to 3 power lines, happiness −8
-Snow	2–3 days	Power demand +20%
-Fog	1–2 days	Railway income halved
-Rainbow	1 day	Provides a random bonus
+| Icon | Name | Use |
+|---|---|---|
+| $ | Cash | Buildings, roads, land and upgrades |
+| 🐚 | Shells | 20 buy 1 gem |
+| 💎 | Gems | Hire workers |
+| 🔨 | Golden Hammers | Finish a building instantly |
+| 🎟️ | Event tokens | 10 buy 1 hammer and $2,000 |
 
-Rainbow rewards:
+Each finished building gives 2 shells, with an 8% chance of a bonus Golden Hammer.
 
-* $800.
-* +8 happiness.
-* +25% power.
-* +50% income.
+### Treasure
 
-Weather events can be disabled in Settings.
+A **Catch treasure** button appears periodically, usually every minute or two. Rewards can include shells, gems, hammers, cash or event tokens.
 
-Workers, currencies and rewards
+### Daily gifts
 
-Builders and workers
+Claim one login gift each day. The reward streak has seven days, and three weekly gift sets rotate. Missing a day restarts the streak.
 
-You start with two workers.
+## Fishing
 
-Open the Builders and Wallet panel to manage your construction crew.
+Open **Fish** to visit the fishing pier.
 
-* Maximum workers: 8.
-* Each construction project occupies one worker.
-* Buildings do not operate until construction is complete.
-* Hiring costs 5 gems and $2,000 multiplied by your current worker count.
+1. Tap **Cast**.
+2. Wait for the bite.
+3. Tap **Reel** when the bite appears.
+4. Catch a fish and receive its cash reward.
 
-Construction times vary by building.
+There are six fish to collect.
 
-Currencies
+| Fish | Chance | Cash reward |
+|---|---:|---:|
+| Sardine | 40% | $20 |
+| Mackerel | 25% | $40 |
+| Snapper | 18% | $80 |
+| Tuna | 10% | $200 |
+| Swordfish | 5% | $500 |
+| Golden koi | 2% | $2,000 |
 
-Icon	Currency	Purpose
-$	Cash	Buildings, roads, upgrades and land
-🐚	Shells	Exchange for gems
-💎	Gems	Hire additional workers
-🔨	Golden Hammers	Finish construction instantly
-🎟️	Event tokens	Exchange for hammers and cash
+Your catches are recorded in the fishing pier. Catching fish also contributes toward fishing achievements.
 
-Currency exchanges:
+## Holiday events
 
-* 20 shells → 1 gem.
-* 10 event tokens → 1 Golden Hammer and $2,000.
+Events switch on automatically around their dates. Each adds a ground tint, decorations, themed tokens and, for some events, falling effects.
 
-Every completed building rewards 2 shells.
+| Event | Token | Collectible |
+|---|---|---|
+| Christmas | 🎄 | Candy canes |
+| New Year | 🎉 | Party poppers |
+| Valentine's Day | 💝 | Love letters |
+| St. Patrick's Day | 🍀 | Lucky clovers |
+| Easter | 🥚 | Painted eggs |
+| Fourth of July | 🎆 | Sparklers |
+| Halloween | 🎃 | Candy |
+| Thanksgiving | 🦃 | Pies |
 
-There is also an 8% chance of receiving a bonus Golden Hammer.
+You can choose an event manually or turn holiday events off in Settings.
 
-Treasure
+## HarborView
 
-A Catch Treasure button appears periodically.
+Walk through your town in first person.
 
-Possible rewards include:
+- **Touch:** The left side walks; the right side looks.
+- **Keyboard:** `WASD` or arrow keys move; drag to look.
+- **Controller:** Sticks walk and look; B exits.
 
-* Shells.
-* Gems.
-* Golden Hammers.
-* Cash.
-* Holiday event tokens.
+Residents chat about nearby buildings, the weather and holidays. Some make requests: tap **Tap to accept** to add a wish to your list (up to 6 active wishes).
 
-Treasures become available approximately every 60–120 seconds.
+Building a requested item pays half its price (at least $100) and 5 shells, sometimes with an extra gem.
 
-Daily gifts
+## Photo mode
 
-Claim a daily reward by logging in.
+Use the camera button to enter Photo Mode.
 
-* Seven consecutive days unlock the larger reward.
-* Three weekly reward sets rotate.
-* Rewards include cash, shells, gems, hammers and event tokens.
-* Missing a day restarts your streak.
+- The regular interface is hidden so the island can fill the frame.
+- Choose **Take photo** to capture the current 3D view.
+- Choose **Exit** to return to the normal interface.
 
-Fishing
+## Sharing, saving and backups
 
-Visit the fishing activity using the Fish button.
+### Autosave
 
-Fishing is a timing-based minigame:
+The city is saved in your browser after changes and every 15 seconds.
 
-1. Cast your line.
-2. Wait for a bite.
-3. Press Reel when the bite appears.
-4. Receive a random fish and its cash reward.
+### Island codes
 
-There are six fish to discover.
+- **Get my island code** creates a `HARBORISLE-` code.
+- A friend can choose **Visit a friend** and enter the code.
+- Visiting is view-only and does not overwrite the visitor's own save.
+- Choose **Return Home** to leave a friend's island.
 
-Fish	Cash reward
-Sardine	$20
-Mackerel	$40
-Snapper	$80
-Tuna	$200
-Swordfish	$500
-Golden koi	$2,000
+### Backups
 
-Your catches are recorded and contribute toward the fishing achievements.
+- **Export .txt:** Downloads or shares a full backup.
+- **Import .txt:** Replaces the current game with a backup.
+- **Save city:** Manually saves your current progress.
+- **Start over:** Deletes the current city and restarts the introduction.
 
-Holiday events
+Clearing browser data erases your save, so export a backup first.
 
-Eight seasonal events add decorations, collectible tokens, themed ground colors and special visual effects.
+## Settings
 
-Event	Token	Collectible
-Christmas	🎄	Candy canes
-New Year	🎉	Party poppers
-Valentine’s Day	💝	Love letters
-St. Patrick’s Day	🍀	Lucky clovers
-Easter	🥚	Painted eggs
-Fourth of July	🎆	Sparklers
-Halloween	🎃	Candy
-Thanksgiving	🦃	Pies
-
-Events can be set to Auto, manually selected or disabled in Settings.
-
-Collect event tokens through treasures and exchange them for Golden Hammers and cash.
-
-HarborView
-
-Explore your town in first person.
-
-Use the HarborView camera button to enter walking mode.
-
-Controls
-
-* Touch: Left side walks, right side looks.
-* Keyboard: WASD or arrow keys to move, drag to look.
-* Controller: Sticks walk and look, B exits.
-
-Residents walk around your island and can approach you with conversations.
-
-They may:
-
-* Comment on nearby buildings.
-* Talk about weather and holidays.
-* Share thoughts about the island.
-* Request new buildings.
-
-Some residents make building wishes.
-
-Tap Tap to accept when a resident makes a request to add it to your wish list.
-
-You can have up to six active wishes.
-
-Completing a wish rewards:
-
-* Half the requested building’s price, with a minimum of $100.
-* 5 shells.
-* A 25% chance of an additional gem.
-
-Photo mode
-
-Capture screenshots of your island without the usual interface covering the view.
-
-1. Open Photo Mode using the camera button.
-2. The interface disappears.
-3. Position your camera to frame the island.
-4. Select Take Photo.
-5. Save or share the resulting PNG image.
-
-Photo mode is useful for sharing your town designs and documenting your island’s progress.
-
-Sharing, saving and backups
-
-Autosaving
-
-Your town is saved in your browser using localStorage.
-
-Changes are saved as you play, and you can manually save through Settings.
-
-Island codes
-
-Open Settings and select Get my island code.
-
-Your code begins with HARBORISLE-.
-
-Friends can enter the code using Visit a friend to explore your island.
-
-Visiting is view-only and does not overwrite their own save.
-
-Backups
-
-* Export .txt: Create and download or share a complete backup.
-* Import .txt: Restore a previously exported backup.
-* Save city: Manually save your current progress.
-* Start over: Delete your current city and restart Rosie’s introduction.
-
-Important: Clearing browser data can erase your saved town. Export a backup regularly.
-
-Settings
-
-Setting	Options
-Appearance	Light or dark mode
-Weather events	On or off
-Mobile mode	Touch layout on or off
-Music	On or off, adjustable volume
-Sound effects	On or off, adjustable volume
-Local tax rate	0–20%
-Graphics	Low, Medium, High, Ultra
-Holiday events	Auto, selected event or Off
+| Setting | Options |
+|---|---|
+| Appearance | Dark mode |
+| Weather events | On or off |
+| Mobile mode | Touch layout on or off |
+| Music | On or off, with volume |
+| Sound effects | On or off, with volume |
+| Local tax rate | 0–20% |
+| Graphics | Low, Medium, High, Ultra |
+| Holiday events | Auto, a chosen holiday or Off |
 
 Graphics default to Medium in mobile mode and High otherwise.
 
-Additional settings include island sharing, backup management and starting a new town.
+## Sound and music
 
-Sound and music
+- Six embedded music tracks with crossfades.
+- Synthesized effects for building, demolishing, quests, weather and buttons.
+- Positional ambience that changes with zoom: surf, wind, rain, crickets, birds, traffic and buildings.
 
-HarborStead includes:
+## Technical details
 
-* Six embedded music tracks with crossfades.
-* Synthesized building, demolition, quest, weather and interface sounds.
-* Environmental ambience that changes with camera distance.
-* Surf, wind, rain, crickets, birds, traffic and building sounds.
+- Single HTML file with embedded art, fonts, music and engine (about 24 MB).
+- [three.js](https://threejs.org/) r160 for rendering.
+- Web Audio API for sound.
+- Gamepad API for controllers.
+- WebGL rendering.
+- No server or account required. Progress stays in browser `localStorage`.
 
-Music and sound effects have independent volume controls.
+The city save uses:
 
-Technical details
+- `harborstead-city-v2`: City and game progress (with migration from older v1 saves).
 
-* Single HTML file with embedded art, fonts, music and game engine.
-* Approximately 24 MB.
-* three.js r160 for 3D rendering.
-* Web Audio API for sound.
-* Gamepad API for controller support.
-* WebGL rendering.
-* Local browser storage. No account or game server required.
+The game also respects the system's reduced-motion setting.
 
-Save data uses these localStorage keys:
+### Run locally
 
-* harborstead-city-v2: City and game progress.
-* harborstead-audio: Audio settings.
-* harborstead-gfx: Graphics quality.
+Download the HTML file and open it in a modern browser with WebGL enabled. No build step or installation is needed.
 
-The game respects the system’s reduced-motion setting.
+## Known issues
 
-Run locally
+- Palm Isle specialty buildings are not available in the build menu, even though the game code still contains definitions for several of them. HarborView residents on Palm Isle may still wish for specialty buildings.
+- The music credits in Settings do not list all six embedded tracks; the two PurrpleCat tracks are omitted there.
+- Power station levels above 9 are lowered to 9 when the game reloads.
 
-Download the HTML file and open it in a modern browser with WebGL enabled.
+## Credits and licenses
 
-No build step or installation is required.
+**Game:** HarborStead by Neko Games.
 
-Known issues
+**Music**
 
-* Palm Isle specialty buildings are not currently available in the build menu, although some older specialty-building definitions remain in the game code.
-* The music credits shown in Settings do not necessarily provide a complete attribution for every embedded track.
-* Older saves are migrated when possible, but keeping a backup before major updates is recommended.
+- "Beach Vibes" and "Chillwave" by The Mountain.
+- "Lofi Beats Feeling" and "Technology" by Sub-Clair.
+- "Beach Resort" and "Discovery" by PurrpleCat.
 
-Credits and licenses
+**Third-party assets**
 
-Game: HarborStead by Neko Games.
-
-Music
-
-* “Beach Vibes” and “Chillwave” by The Mountain.
-* “Lofi Beats Feeling” and “Technology” by Sub-Clair.
-* “Beach Resort” and “Discovery” by PurrpleCat.
-
-Third-party assets
-
-* three.js, MIT License, © 2010–2023 three.js authors.
-* DM Sans font, SIL Open Font License 1.1.
-* Fraunces font, SIL Open Font License 1.1.
-
-⸻
-
-HarborStead is developed by Neko Games.
-
-Build your harbor, welcome your neighbors and make every island a place worth calling home.
+- [three.js](https://threejs.org/), MIT License, © 2010–2023 three.js authors.
+- DM Sans font, SIL Open Font License 1.1.
+- Fraunces font, SIL Open Font License 1.1.
