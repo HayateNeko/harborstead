@@ -1003,8 +1003,8 @@ const PERKS={cash:'$800 found at the end of the rainbow.',happy:'Residents are 8
 function weatherTick(){
  const w=city.weather;
  if(!city.weatherOn){if(w.type!=='clear')city.weather={type:'clear',left:0};return}
- if(w.type!=='clear'){w.left--;if(w.left<=0){if(['rain','storm'].includes(w.type)){const ids=Object.keys(PERKS),perk=ids[Math.floor(Math.random()*ids.length)];city.weather={type:'rainbow',left:1,perk};if(perk==='cash')city.cash+=800;notify('Rainbow! '+PERKS[perk])}else{city.weather={type:'clear',left:0};notify('The weather has cleared.')}}return}
- if(city.day>4&&Math.random()<.17){const types=Object.keys(WEATHER).filter(t=>t!=='rainbow'),type=types[Math.floor(Math.random()*types.length)],[lo,hi]=WEATHER[type].days;city.weather={type,left:lo+Math.floor(Math.random()*(hi-lo+1))};if(type==='tornado')for(let i=0;i<3;i++){const l=Object.keys(city.lines);if(l.length)delete city.lines[l[Math.floor(Math.random()*l.length)]]}notify(`${WEATHER[type].label}: ${WEATHER[type].note}`)}
+ if(w.type!=='clear'){w.left--;if(w.left<=0){if(['rain','storm'].includes(w.type)&&city.island<4){const ids=Object.keys(PERKS),perk=ids[Math.floor(Math.random()*ids.length)];city.weather={type:'rainbow',left:1,perk};if(perk==='cash')city.cash+=800;notify('Rainbow! '+PERKS[perk])}else{city.weather={type:'clear',left:0};notify('The weather has cleared.')}}return}
+ if(city.island!==3&&city.day>4&&Math.random()<.17){const types=city.island>3?['storm','tornado']:Object.keys(WEATHER).filter(t=>t!=='rainbow'),type=types[Math.floor(Math.random()*types.length)],[lo,hi]=WEATHER[type].days;city.weather={type,left:lo+Math.floor(Math.random()*(hi-lo+1))};if(type==='tornado')for(let i=0;i<3;i++){const l=Object.keys(city.lines);if(l.length)delete city.lines[l[Math.floor(Math.random()*l.length)]]}notify(`${WEATHER[type].label}: ${WEATHER[type].note}`)}
 }
 function dayTick(){const wx0=city.weather.type;weatherTick();sfx?.newDay();if(city.weather.type!==wx0){rebuild();sfx?.weather(city.weather.type)}const s=stats(),target=Math.round(s.growthHousing*(city.tax<=12?1:Math.max(.55,s.happiness/92)));
  const delta=target>city.pop?Math.min(8,target-city.pop):s.happiness<36?-Math.min(2,Math.max(0,city.pop-target)):0;
@@ -1113,21 +1113,23 @@ const token=()=>SEASONS[season()]?.[1]||'🎟️';
 const NAMES={cash:'$',shells:'🐚',gems:'💎',hammers:'🔨',tokens:'🎟️'};
 const label=([k,n])=>k==='cash'?currency(n):`${n} ${k==='tokens'?token():NAMES[k]}`;
 function give(r){for(const [k,n] of Object.entries(r))k==='cash'?city.cash+=n:wallet()[k]+=n}
-function seasonal(c){const s=SEASONS[season()];if(!s)return c;const [, , ,t,k]=s;return [16,8,0].reduce((o,h)=>o|Math.round((c>>h&255)*(1-k)+(t>>h&255)*k)<<h,0)}
+function seasonal(c){const s=city.island>2?null:SEASONS[season()];if(!s)return c;const [, , ,t,k]=s;return [16,8,0].reduce((o,h)=>o|Math.round((c>>h&255)*(1-k)+(t>>h&255)*k)<<h,0)}
 function rebuildShore(){
  const version=`${season()}:${city.island}:${city.rings}:${city.growth}:${city.north}:${city.south}:${!!city.legacyNorth}:${Object.keys(city.plots||{})}`;if(shoreVersion===version)return;shoreVersion=version;
  shore.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});shore.clear();if(city.rings)convertRings();coast=growCoast(coastFor(city.growth));
- islandLayer(1.145,-1.62,0x6fbfcc,0,0);islandLayer(1.08,-1.55,0x8bd3cd,0,0);islandLayer(1.04,-1.49,0xb7e2ca,0,0);
- islandLayer(1.01,-1.54,0xe6c78e,0x99916d,.68);islandLayer(.978,-.9,0xe9cd93,0xc5a675,.68);{const [top,side]=[[0x96b962,0x7f984f],[0xbfc473,0x9fa55c],[0x44704a,0x365a3c]][city.island||0];islandLayer(.917,-.31,seasonal(top),seasonal(side),.30)}
+ const space=city.island>2,rock=city.island===3?[0x34363f,0x50535e,0x6d717c,0x8e929c,0x5c5f69,0x9ea2ab,0x74777f]:city.island===5?[0x1c0f3a,0x2b1a52,0x3f2a6e,0x5a3d8c,0x362260,0x2f8f83,0x24655f]:[0x5a2414,0x75301a,0x8c3d1f,0xa9502a,0x70301a,0xb85c30,0x8a3c20];
+  if(space){islandLayer(1.04,-1.49,rock[0],0,0);islandLayer(1.01,-1.54,rock[2],rock[1],.68);islandLayer(.978,-.9,rock[3],rock[4],.68);islandLayer(.917,-.31,rock[5],rock[6],.30)}else{
+  islandLayer(1.145,-1.62,0x6fbfcc,0,0);islandLayer(1.08,-1.55,0x8bd3cd,0,0);islandLayer(1.04,-1.49,0xb7e2ca,0,0);
+ islandLayer(1.01,-1.54,0xe6c78e,0x99916d,.68);islandLayer(.978,-.9,0xe9cd93,0xc5a675,.68);{const [top,side]=[[0x96b962,0x7f984f],[0xbfc473,0x9fa55c],[0x44704a,0x365a3c]][city.island||0];islandLayer(.917,-.31,seasonal(top),seasonal(side),.30)}}
  batch=new Map();
- for(let i=0;i<coast.length-1;i+=coast.length>200?4:2){const v=coast[i],next=coast[i+1],a=Math.atan2(next.z-v.z,next.x-v.x);part('plane',foam,v.x*1.047,-1.47,v.z*1.047,.42+(i%9)*.12,.065,1,-Math.PI/2,0,-a,scene,false);if(i%3===0)part('rock',i%4?0xb4ae93:0xd1c2a0,v.x*.97,-.46,v.z*.97,1.1+(i%5)*.15,.75,.95,.25,i)}
+ for(let i=0;i<coast.length-1;i+=coast.length>200?4:2){const v=coast[i],next=coast[i+1],a=Math.atan2(next.z-v.z,next.x-v.x);if(!space)part('plane',foam,v.x*1.047,-1.47,v.z*1.047,.42+(i%9)*.12,.065,1,-Math.PI/2,0,-a,scene,false);if(i%3===0)part('rock',space?rock[i%2?3:5]:i%4?0xb4ae93:0xd1c2a0,v.x*.97,-.46,v.z*.97,1.1+(i%5)*.15,.75,.95,.25,i)}
  if(city.rings)convertRings();const [lx,rx,zz]=landBox();for(let z=-zz;z<=zz;z++)for(let x=lx;x<=rx;x++)if(buildable(x,z))part('box',seasonal(grass[((x+14+Math.abs(z*3))%grass.length+grass.length)%grass.length]),x*CELL,.014,z*CELL,CELL-.027,.08,CELL-.027,0,0,0,scene,false);
  finishBatch(shore);
 }
 const ocean=new T.ShaderMaterial({
- uniforms:{daylight:{value:1},dusk:{value:0},clock:{value:0},quality:{value:2},tropic:{value:0}},
+ uniforms:{daylight:{value:1},dusk:{value:0},clock:{value:0},quality:{value:2},tropic:{value:0},space:{value:0}},
  vertexShader:`varying vec2 seaPos; void main(){seaPos=(modelMatrix*vec4(position,1.0)).xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
- fragmentShader:`uniform float daylight,dusk,clock,quality,tropic; varying vec2 seaPos;
+ fragmentShader:`uniform float daylight,dusk,clock,quality,tropic,space; varying vec2 seaPos;
  void main(){vec2 p=seaPos;float ripples=sin(p.x*.66+p.y*.39+clock*.8)*.5+.5;
  float fine=sin(p.y*2.7+sin(p.x*.35-clock*.9)*1.5+clock*1.5)*.5+.5;
  float shimmer=pow(ripples,7.)*pow(fine,4.);
@@ -1139,8 +1141,12 @@ const ocean=new T.ShaderMaterial({
   float glint=pow(max(0.,sin(p.x*3.1+clock*2.)*sin(p.y*3.7-clock*1.6)),24.);water+=glint*.55*daylight;}
  water+=step(.5,quality)*shimmer*mix(vec3(.050,.101,.145),vec3(.120,.154,.141),daylight);
  water+=dusk*vec3(.095,.025,.003)*exp(-pow((p.x+5.)/19.,2.));
- gl_FragColor=vec4(water,1.);
- #include <colorspace_fragment>
+ if(space>2.5){float d=sin(p.x*.3+sin(p.y*.4+clock*.6)*2.)*sin(p.y*.27+clock*.4);water=mix(vec3(.035,.008,.085),vec3(.02,.19,.17),d*.5+.5)*(.45+.55*daylight);}
+  else if(space>.5){if(space<1.5){vec2 g=floor(p*1.6);float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);
+   water=vec3(.004,.006,.018)+step(.992,h)*(.55+.35*sin(clock*2.+h*900.))*(1.-smoothstep(.12,.32,length(fract(p*1.6)-.5)));}
+  else{float d=sin(p.x*.23+sin(p.y*.31)*2.)*sin(p.y*.19+sin(p.x*.17)*2.);water=vec3(.23,.065,.028)*(1.+d*.22)*(.25+.75*daylight);}}
+  gl_FragColor=vec4(water,1.);
+  #include <colorspace_fragment>
  }`
 });
 const sea=new T.Mesh(new T.PlaneGeometry(600,600),ocean);sea.rotation.x=-Math.PI/2;sea.position.y=-1.71;sea.renderOrder=-20;scene.add(sea);
@@ -1359,8 +1365,8 @@ function syncWalkers(s){
   const g=new T.Group();walkerGroup.add(g);g.userData.resident=p.id;
   const colors=[0xd97563,0x619aa0,0xecbb59,0x8076a8,0x579080], skin=[0x9b654c,0xeeb78d,0xb97e57,0x754b3c];
   const coat=colors[p.id%colors.length], tone=skin[p.id%skin.length], shoes=0x404c57;
-  part('ball',tone,0,.68,0,.23,.25,.23,0,0,0,g,false);part('ball',p.id%3?0x4a3c34:0xc69454,0,.755,-.027,.24,.16,.23,0,0,0,g,false);
-  part('box',coat,0,.446,0,.241,.255,.179,0,0,0,g,false);
+  if(city.island>2){const c=[0x7ee06a,0x6fd8e0,0xb98cf0,0xf08ad0][p.id%4];part('ball',c,0,.72,0,.32,.29,.27,0,0,0,g,false);for(const a of [-.07,.07]){part('ball',0x101018,a,.73,.12,.08,.11,.05,0,0,0,g,false);part('ball',0xffe28a,a,.92,0,.06,.06,.06,0,0,0,g,false)}}else{part('ball',tone,0,.68,0,.23,.25,.23,0,0,0,g,false);part('ball',p.id%3?0x4a3c34:0xc69454,0,.755,-.027,.24,.16,.23,0,0,0,g,false);
+  part('box',coat,0,.446,0,.241,.255,.179,0,0,0,g,false);}
   const legs=[-.063,.063].map(a=>part('box',shoes,a,.20,0,.103,.239,.112,0,0,0,g,false));
   const arms=[-.155,.155].map(a=>part('box',coat,a,.439,0,.07,.22,.098,0,0,0,g,false));
   const route=walkRoute(p,s.net);
@@ -1444,7 +1450,11 @@ function themed(e,tx,tz,lit){
  const t=THEMED[e.t],isle=city.island;if(!t||!isle)return null;
  const [w,h]=defs[e.t].size||[1,1],W=w*CELL-.7,D=h*CELL-.8,[c,extra]=t,v=Math.abs(tx*7+tz*13)%3,p=[];
  const B=(col,x,y,z,a,b,d)=>p.push(['box',col,x,y,z,a,b,d]),front=D/2;
- if(isle===1){const wall=[0xfff1d6,0xffe0c2,0xd9f2e6][v],H=1+extra*.2+(e.lv-1)*.15;
+  if(isle>2){const hull=isle===5?[0x9d7be0,0x5fd0b8,0xe58ad0][v]:isle===3?[0xf2f4f8,0xdfe4ee,0xcfd8e6][v]:[0xf6e3d0,0xe9d3c0,0xf1efe9][v],H=.7+extra*.3+(e.lv-1)*.3,r=Math.min(W,D)*.9,win=lit?0xffe28a:0x7fd6ee;
+   B(0x6b707c,0,.1,0,W+.2,.2,D+.2);p.push(['cyl',hull,0,.2+H/2,0,r,H,r]);p.push(['cyl',c,0,.2+H,0,r*1.06,.14,r*1.06]);p.push(['ball',hull,0,.24+H,0,r*.94,r*.65,r*.94]);
+   p.push(['cyl',win,0,.2+H*.62,0,r*1.02,.18,r*1.02]);B(c,0,.55,r/2+.08,.7,.75,.35);B(0x2c3440,0,.48,r/2+.27,.4,.55,.06);
+   p.push(['cyl',0xaab0ba,W*.38,.9+H/2,-D*.3,.08,H+1.2,.08]);p.push(['ball',0xff6b6b,W*.38,1.55+H,-D*.3,.2,.2,.2])}
+  else if(isle===1){const wall=[0xfff1d6,0xffe0c2,0xd9f2e6][v],H=1+extra*.2+(e.lv-1)*.15;
   B(0x9a7048,0,.12,0,W+.2,.24,D+.2);B(wall,0,.24+H/2,-.1,W*.8,H,D*.7);
   [[1,.24],[.72,.26],[.42,.26]].forEach(([k,th],i)=>B(i%2?0xc9953f:0xd9b35a,0,.36+H+i*.24,-.1,W*k,th,D*.9*k));
   B(c,0,.95,D*.25+.18,W*.7,.12,.5);B(0x5a4636,0,.62,D*.25,.42,.76,.08);
@@ -2155,7 +2165,7 @@ function cleanCity(d){
  c.plots=Object.fromEntries(Object.keys(d.plots||{}).filter(id=>plotDef(id)).map(id=>[id,true]));
  c.growth=Math.floor(num(d.growth,0,12,0));c.north=Math.floor(num(d.north,0,2,0));c.south=Math.floor(num(d.south,0,2,0));c.legacyNorth=!!d.legacyNorth;
  c.residents=(Array.isArray(d.residents)?d.residents:[]).slice(0,20000).filter(r=>r&&Number.isInteger(r.id)&&r.id>0&&r.id<1e7&&has(c.tiles,r.home)).map(r=>({id:r.id,home:r.home}));
- c.pop=c.residents.length;c.town=cleanTown(d.town);c.island=[1,2].includes(d.island)?d.island:0;c.rings=Math.floor(num(d.rings,0,50,0));c.day=Math.floor(num(d.day,1,1e7,1));
+ c.pop=c.residents.length;c.town=cleanTown(d.town);c.island=[1,2,3,4,5].includes(d.island)?d.island:0;c.rings=Math.floor(num(d.rings,0,50,0));c.day=Math.floor(num(d.day,1,1e7,1));
  return c;
 }
 const islandData=()=>Object.fromEntries(['tiles','lines','tracks','plots','growth','north','south','legacyNorth','rings','residents','day','town','island','ground','season'].map(k=>[k,city[k]]));
@@ -2275,10 +2285,16 @@ const WORLD=['tiles','lines','tracks','plots','growth','north','south','legacyNo
 const ferry=document.createElement('button');ferry.type='button';ferry.className='ferry';$('.place').append(ferry);
 const baseGrass=[...grass],palmGrass=[0xc6c877,0xc9c979,0xc4c675,0xcbca7b,0xc7c878,0xc3c574,0xcccb7c];
 function theme(){const palm=city.island===1,metro=city.island===2;grass.splice(0,grass.length,...(palm?palmGrass:metro?metroGrass:baseGrass));ocean.uniforms.tropic.value=palm?1:0;
- ferry.textContent='⛴ Island ferry';const brow=$('.place .eyebrow');brow.replaceChildren(brow.firstElementChild,metro?' Island 03 · Metro Isle':palm?' Island 02 · Palm Isle':' Island 01 · Founding Isle')}
+ const sp=city.island>2?city.island-2:0;ocean.uniforms.space.value=sp;foam.visible=wave.visible=darkwave.visible=!sp;
+ if(sp)grass.splice(0,grass.length,...(sp===3?[0x4bb5a0,0x50baa5,0x46ad99,0x55bfa9,0x49b29e,0x4eb7a2,0x43a995]:sp===1?[0xa9acb4,0xaeb1b9,0xa4a7af,0xb1b4bc,0xa7aab2,0xacafb7,0xa2a5ad]:[0xbd6a3c,0xc27043,0xb76437,0xc57446,0xba673a,0xc06d40,0xb46135]));
+ferry.textContent='⛴ Island ferry';const brow=$('.place .eyebrow');brow.replaceChildren(brow.firstElementChild,sp===3?' Island 06 · Zorvia':sp===1?' Island 04 · The Moon':sp===2?' Island 05 · Mars':metro?' Island 03 · Metro Isle':palm?' Island 02 · Palm Isle':' Island 01 · Founding Isle')}
 const metroGrass=[0x4a7750,0x4d7b53,0x47734d,0x507e55,0x49754f,0x4c7951,0x46714b];
 const baseTree=tree;
-tree=(x,z,s=1,y=0,kind=0,p=scene)=>{if(city.island!==1)return baseTree(x,z,s,y,kind,p);s*=1.6;
+tree=(x,z,s=1,y=0,kind=0,p=scene)=>{
+ if(city.island===3){part('rock',0x7b7f8a,x,y+.2*s,z,.8*s,.45*s,.8*s,.2,x,0,p);part('cone',0x9fe6ff,x,y+.85*s,z,.45*s,1.3*s,.45*s,0,0,.12,p);part('cone',0xc6b4ff,x+.3*s,y+.6*s,z+.15*s,.3*s,.8*s,.3*s,0,0,-.3,p);return}
+ if(city.island===5){part('cyl',0xd9c8ff,x,y+.6*s,z,.2*s,1.2*s,.2*s,0,0,.08,p);part('ball',0xff6fd8,x,y+1.3*s,z,1.1*s,.5*s,1.1*s,0,0,0,p);part('ball',0x9dff8a,x+.3*s,y+1.5*s,z,.22*s,.18*s,.22*s,0,0,0,p);part('ball',0x9dff8a,x-.25*s,y+1.47*s,z+.2*s,.18*s,.14*s,.18*s,0,0,0,p);return}
+ if(city.island===4){part('rock',0x8c3d1f,x,y+.4*s,z,1.1*s,.9*s,1*s,.15,z,0,p);part('rock',0xb85c30,x+.1*s,y+1*s,z,.65*s,.7*s,.65*s,.1,x,.1,p);return}
+ if(city.island!==1)return baseTree(x,z,s,y,kind,p);s*=1.6;
  part('cyl',0x9a7048,x,y+.7*s,z,.17*s,1.4*s,.17*s,0,0,.1,p);for(let i=0;i<6;i++){const a=i*1.047;part('ball',i%2?0x3f9a5a:0x55b365,x-.07*s+Math.cos(a)*.42*s,y+1.38*s,z+Math.sin(a)*.42*s,.5*s,.07*s,.16*s,0,-a,0,p)}part('ball',0x7a5230,x-.07*s,y+1.32*s,z,.13*s,.13*s,.13*s,0,0,0,p)};
 const baseRebuild=rebuild;
 rebuild=(...a)=>{theme();return baseRebuild(...a)};
@@ -2315,8 +2331,21 @@ const ISLANDS=[
  {id:1,art:'palm',name:'Palm Isle',note:'Turquoise water and thatched beach buildings.',price:15000,pop:40,sky:'linear-gradient(#ffb98a,#ffd59a 28%,#6fe0d6 70%,#1faeb0)',
   tips:['Buildings here get a thatched beach look.','Cash is shared between your islands.','Storms cut power output, so keep some spare.','Lower taxes keep your residents happier.']},
  {id:2,art:'metro',name:'Metro Isle',note:'A big city of glass towers and bright lights.',price:40000,pop:80,sky:'linear-gradient(#27305f,#6b4f8f 35%,#f08a7a 70%,#2b6f95)',
-  tips:['Buildings here rise as city towers.','Upgrade a building to make its tower taller.','Cash is shared between your islands.','Big cities need spare power.']}
+  tips:['Buildings here rise as city towers.','Upgrade a building to make its tower taller.','Cash is shared between your islands.','Big cities need spare power.']},
+  {id:3,art:'moon',name:'The Moon',note:'Dome habitats and crystals under the stars.',price:80000,pop:100,sky:'linear-gradient(#03040c,#0d1230 60%,#2a2f4a)',
+   tips:['There is no weather on the Moon.','Buildings here are sealed domes.','Cash is shared between your islands.']},
+  {id:4,art:'mars',name:'Mars',note:'Red rock colony with dust storms.',price:150000,pop:120,sky:'linear-gradient(#5a2a1e,#b85c30 55%,#e9a66b)',
+   tips:['Dust storms cut power output, so keep some spare.','Watch for dust devils near your power lines.','Cash is shared between your islands.']},
+  {id:5,art:'alien',name:'Zorvia',note:'Glowing mushrooms, violet seas and friendly aliens.',price:250000,pop:140,sky:'linear-gradient(#14062e,#4a1f7a 55%,#2f8f83)',
+   tips:['Your residents here are aliens.','Storms and twisters happen here too.','Cash is shared between your islands.']}
 ];
+const ivShroom=(x,y,r)=>`<rect x="${x-5}" y="${y}" width="10" height="${226-y}" fill="#d9c8ff"/><path class="iv-glow" d="M${x-r} ${y}a${r} ${r*.7} 0 0 1 ${r*2} 0z" fill="#ff6fd8"/>`;
+const ivAlien=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="${c}"><path d="M-7-28L-13-44M7-28L13-44" stroke="${c}" stroke-width="3"/><circle cx="-13" cy="-45" r="4" fill="#ffe28a"/><circle cx="13" cy="-45" r="4" fill="#ffe28a"/><rect x="-8" y="-6" width="16" height="22" rx="6"/><ellipse cy="-18" rx="17" ry="14"/><g fill="#101018"><ellipse cx="-7" cy="-18" rx="4" ry="6"/><ellipse cx="7" cy="-18" rx="4" ry="6"/></g></g>`;
+const ivDomes=`<g fill="#f2f4f8"><path d="M96 228a42 42 0 0 1 84 0z"/><path d="M188 222a58 58 0 0 1 116 0z"/></g><g fill="#7fd6ee" class="iv-glow"><rect x="118" y="208" width="40" height="9"/><rect x="220" y="196" width="52" height="11"/></g><path d="M314 224V140" stroke="#aab0ba" stroke-width="5"/><circle cx="314" cy="138" r="7" fill="#ff6b6b"/>`;
+const ivRock=(a,b,c)=>`<ellipse cx="200" cy="240" rx="150" ry="44" fill="${a}"/><ellipse cx="200" cy="228" rx="142" ry="38" fill="${b}"/><g fill="${c}"><ellipse cx="128" cy="244" rx="20" ry="7"/><ellipse cx="262" cy="248" rx="26" ry="8"/></g>`;
+ART.moon=ivRock('#6d717c','#aeb1b9','#8e929c')+`<circle cx="80" cy="64" r="28" fill="#3f8fd0"/><path d="M66 50q22-4 18 14t-20 8z" fill="#5fae62"/><g fill="#fff"><circle cx="170" cy="30" r="3"/><circle cx="300" cy="60" r="2"/><circle cx="350" cy="24" r="3"/><circle cx="36" cy="140" r="2"/></g>`+ivDomes+ivAlien(64,224,'#7ee06a')+ivAlien(186,240,'#b98cf0');
+ART.alien=ivRock('#2b1a52','#4bb5a0','#5a3d8c')+`<circle cx="84" cy="60" r="24" fill="#9dff8a"/><ellipse cx="84" cy="60" rx="42" ry="8" fill="none" stroke="#d9c8ff" stroke-width="4"/>`+ivShroom(92,160,34)+ivShroom(136,190,20)+ivDomes+ivAlien(64,224,'#7ee06a')+ivAlien(186,240,'#b98cf0');
+ART.mars=ivRock('#75301a','#c27043','#a9502a')+`<circle class="iv-sun" cx="324" cy="56" r="20" fill="#fff0d0"/><path d="M80 224l40-82h30l36 82z" fill="#8c3d1f"/>`+ivDomes+ivAlien(64,224,'#7ee06a')+ivAlien(186,240,'#b98cf0');
 ART.metro=ivSea('#2b7fa3')+`<ellipse cx="200" cy="236" rx="150" ry="42" fill="#8d96a0"/><ellipse cx="200" cy="228" rx="140" ry="36" fill="#b8bec4"/>`
  +[[84,130,40,'#4f6d8f'],[128,62,46,'#6fa8c9'],[178,104,38,'#c9766a'],[220,36,44,'#3f5378'],[268,116,48,'#7f8fa6']].map(([x,y,w,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${228-y}" fill="${c}"/>`+Array.from({length:Math.floor((212-y)/18)},(_,r)=>[0,1].map(k=>`<rect class="iv-glow" style="animation-delay:-${(r+k)%4*.5}s" x="${x+7+k*(w-22)}" y="${y+9+r*18}" width="8" height="9" fill="#ffe28a"/>`).join('')).join('')).join('')
  +`<path d="M242 36V8" stroke="#3f5378" stroke-width="4"/><circle class="iv-glow" cx="242" cy="8" r="4" fill="#ff6b6b"/>`+dock;
@@ -2497,7 +2526,10 @@ themed=function(e,tx,tz,lit){
   for(const [i,j] of corners){const x=i*W*.36,z=j*D*.36;B(0x9a7048,x,.9,z,.18,1.5,.18,'cyl');for(const [a,b] of [[.35,0],[-.35,0],[0,.35],[0,-.35]])B(0x3f9e57,x+a*Math.min(1,w/2),1.7,z+b*Math.min(1,w/2),.6,.18,.6,'ball');
    B(0x6b4a2e,x*.45,.55,z*.9,.08,.8,.08,'cyl');B(0xff8a2a,x*.45,1.05,z*.9,.2,.3,.2,'ball')}
   if(w>1)for(const i of [-1,1]){B(0xf4715f,i*W*.3,.55,0,.5,.12,D*.2);for(const j of [-1,1])B(0x9a7048,i*W*.3,.5,j*D*.13,.1,.7,.1)}}
- else{B(0x9aa1a9,0,.1,0,W,.2,D);B(0x3f6b46,0,.22,0,W*.9,.06,D*.9);B(0xc3c8ce,0,.26,0,W*.14,.08,D*.9);B(0xc3c8ce,0,.27,0,W*.9,.08,D*.14);
+ else if(city.island>2){const m=city.island===3;B(0x6b707c,0,.1,0,W,.2,D);B(city.island===5?0x3f2a6e:m?0x8e929c:0xa9502a,0,.22,0,W*.9,.06,D*.9);
+   B(0x4f9a5e,0,.55,0,W*.34,.7,D*.34,'ball');B(0x7fd6ee,0,.3,0,W*.5,.1,D*.5,'cyl');
+   for(const [i,j] of corners){const x=i*W*.35,z=j*D*.35;B(0xf2f4f8,x,.4,z,.55,.3,.55,'cyl');B(city.island===5?0xff6fd8:m?0x9fe6ff:0xc6e86b,x,.62,z,.45,.4,.45,'ball')}}
+  else{B(0x9aa1a9,0,.1,0,W,.2,D);B(0x3f6b46,0,.22,0,W*.9,.06,D*.9);B(0xc3c8ce,0,.26,0,W*.14,.08,D*.9);B(0xc3c8ce,0,.27,0,W*.9,.08,D*.14);
   B(0xd8dce0,0,.45,0,W*.3,.4,D*.3,'cyl');B(0x6fd0ee,0,.68,0,W*.24,.1,D*.24,'cyl');B(0xd8dce0,0,1.05,0,.2,.8,.2,'cyl');B(0x9fe6ff,0,1.55,0,.5,.4,.5,'ball');
   for(const [i,j] of corners){const x=i*W*.34,z=j*D*.34;B(0x5a4636,x,.6,z,.14,.7,.14,'cyl');B(0x2f5e3c,x,1.2,z,.8,.8,.8,'ball');B(0x6b4a2e,x*.55,.45,z,.6,.12,.24)}
   if(w>1){for(const i of [-1,1])B(0x2c3440,i*.55,1,-D*.43,.1,1.6,.1);B(0x27305f,0,1.7,-D*.43,1.7,.8,.12);B(0xf08a7a,0,1.7,-D*.43+.08,1.4,.5,.04)}}
@@ -2641,7 +2673,7 @@ any:"Lovely day for a stroll, Mayor!|I'm so glad I moved here.|Have you eaten to
 night:"The lights look pretty tonight.|I should be asleep…|Do you hear the waves at night?",
 rain:"Forgot my umbrella again.|Puddles! Excuse me while I jump.",
 happy:"Best town ever. Don't tell the other towns.",sad:"Things could be better around here…|We need a little cheering up.",
-isle0:"Founding Isle will always be home.",isle1:"Sand in my shoes again. Worth it.|The water here is so turquoise!",isle2:"So many tall buildings! My neck hurts.|The city never sleeps, and neither do I.",
+isle0:"Founding Isle will always be home.",isle1:"Sand in my shoes again. Worth it.|The water here is so turquoise!",isle3:"I can see home from here!|Big hops today.",isle4:"Red dust in everything.|Do you think anything grows out here?",isle5:"Greetings, Mayor. We come in peace.|My three eyes love this view.",isle2:"So many tall buildings! My neck hurts.|The city never sleeps, and neither do I.",
 christmas:"Merry Christmas, Mayor!|The decorations are magical.|I've been very good this year.",newyear:"Happy New Year!|My resolution: more walks.",valentine:"I made you a card. It's mostly glitter.",patrick:"Wear green or get pinched!",easter:"I found an egg! Only forty to go.",july:"Save me a seat for the fireworks!",halloween:"Boo! Did I get you?|I'm trading two candies for one good one.",thanksgiving:"I'm thankful for this island.|Is there more pie?"};
 const WANTS=["Could we get a {n}? I'd visit every day.","I've been dreaming about a new {n}.","My friends and I really want a {n}!","This island needs one more {n}, don't you think?","If you build a {n}, I'll tell everyone how great you are.","Pretty please, a {n}?","A {n} would make my whole week.","I drew you a picture of a {n}. Hint, hint.","My grandma says every town needs a {n}.","I'd move mountains for a {n}. Well, small ones."];
 const THANKS=['You built it! Thank you, Mayor!','It’s perfect! Here’s a little something.','I knew you’d listen. You’re the best!'];
@@ -2658,12 +2690,16 @@ function remarkFor(a){
 }
 const folk=new T.Group();scene.add(folk);folk.visible=false;let actors=[];
 const openNear=(x,z,r)=>{const out=[],a=Math.round(x/CELL),b=Math.round(z/CELL);for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if((i||j)&&canStand((a+i)*CELL,(b+j)*CELL))out.push([(a+i)*CELL,(b+j)*CELL]);return out};
+const ALIEN=[0x7ee06a,0x6fd8e0,0xb98cf0,0xf08ad0];
+function alien(P,c){for(const x of [-.09,.09])P('box',c,x,.14,0,.08,.28,.1);P('box',0xc9d2e0,0,.45,0,.28,.36,.2);P('ball',c,0,.86,0,.48,.44,.4);
+ for(const x of [-.1,.1]){P('ball',0x101018,x,.88,.18,.12,.17,.07);P('cyl',c,x,1.12,0,.03,.16,.03);P('ball',0xffe28a,x,1.22,0,.08,.08,.08)}}
 function spawnFolk(){
  folk.clear();view.querySelectorAll('.say').forEach(n=>n.remove());actors=[];const spots=openNear(fp.x,fp.z,5).sort(()=>Math.random()-.5);
  for(let i=0;i<Math.min(14,spots.length,Math.max(3,city.residents.length));i++){
   const g=new T.Group(),h=eye,shirt=pickOf([0xe0685a,0x4f86c6,0x6aa56a,0xf2b134,0x8a6fc4,0xf59ac0]),P=(geo,c,x,y,z,w,hh,d)=>part(geo,c,x*h,y*h,z*h,w*h,hh*h,d*h,0,0,0,g);
+  if(city.island>2){alien(P,pickOf(ALIEN))}else{
   P('box',0x3f4a5a,-.09,.14,0,.12,.28,.14);P('box',0x3f4a5a,.09,.14,0,.12,.28,.14);P('box',shirt,0,.47,0,.36,.4,.24);P('ball',pickOf([0xffd9b0,0xd9a066,0x8d5a3a]),0,.83,0,.34,.34,.34);P('ball',pickOf([0x3b2a20,0x8a5a32,0xe2c27a,0x2b2b33]),0,.95,-.03,.36,.2,.36);
-  for(const x of [-.06,.06])P('ball',0x222222,x,.85,.16,.045,.06,.03);
+  for(const x of [-.06,.06])P('ball',0x222222,x,.85,.16,.045,.06,.03);}
   g.position.set(spots[i][0]+(Math.random()-.5),.06,spots[i][1]+(Math.random()-.5));folk.add(g);
   const r=city.residents[(i*7)%Math.max(1,city.residents.length)],el=document.createElement('button');el.type='button';el.className='say';el.hidden=true;view.append(el);
   const side=()=>(Math.random()<.5?-1:1)*(.8+Math.random()*.25);
