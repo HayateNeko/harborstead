@@ -282,6 +282,13 @@ A big city of glass towers, darker greenery, and bright lights.
 
 ![Metro Isle](screenshots/metro-isle.jpg)
 
+### 4. The Moon
+
+One small step for man. One giant leap for mankind!
+
+- Ferry Pass: $80,000. with 100 residents.
+
+![The Moon](screenshots/moon.jpg)
 ---
 
 ## Public Transport
