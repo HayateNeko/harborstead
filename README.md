@@ -261,6 +261,9 @@ Travel with the **Island Ferry**. Your treasury is shared, while each island kee
 ### 1. Founding Isle
 
 Your starting island, with its lighthouse, pine trees, and first harbor.
+
+- Starting Island: No Ferry Pass Needed!
+
 ![Founding Isle](screenshots/overview.jpg)
 
 ### 2. Palm Isle
