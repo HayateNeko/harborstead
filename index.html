@@ -651,9 +651,20 @@ const quests=[
 let expView={x:0,z:0,zoom:1},skin=null,expandOn=false,guideWas=false;
 const PLOTS={nw:[-10,-4,-14,-8],n:[-3,3,-14,-8],ne:[4,10,-14,-8],w1:[-17,-11,-7,0],w2:[-17,-11,1,7],e1:[11,17,-7,0],e2:[11,17,1,7],sw:[-10,-4,8,14],s:[-3,3,8,14],se:[4,10,8,14],
 cnw:[-17,-11,-14,-8],cne:[11,17,-14,-8],csw:[-17,-11,8,14],cse:[11,17,8,14]};
-function plotArea(id){let [a,b,c,d]=PLOTS[id];if(id[0]!=='c'){if(b<-10)b=-8;if(a>10)a=8;if(d<-7)d=-5;if(c>7)c=5}return [a,b,c,d]}
+function plotArea(id){let [a,b,c,d]=plotDef(id);if(BASE_PLOTS.includes(id)&&id[0]!=='c'){if(b<-10)b=-8;if(a>10)a=8;if(d<-7)d=-5;if(c>7)c=5}return [a,b,c,d]}
 const plotOpen=id=>{const n={cnw:['nw','w1'],cne:['ne','e1'],csw:['sw','w2'],cse:['se','e2']}[id];return !n||n.some(o=>city.plots[o])};
-const inPlot=(x,z)=>Object.keys(city.plots||{}).some(id=>{if(!PLOTS[id])return false;const [a,b,c,d]=plotArea(id);return x>=a&&x<=b&&z>=c&&z<=d});
+const BASE_PLOTS=Object.keys(PLOTS);
+// The first plots repeat outward forever on the same grid. Cell (i,j) names the land they cover.
+const cellPlot=(i,j)=>{if(i>=-2&&i<=2&&j>=-2&&j<=1){if(i>-2&&i<2&&j>-2&&j<1)return null;const row=j===-2?'n':j===1?'s':'';if(Math.abs(i)===2){const side=i<0?'w':'e';return row?'c'+row+side:side+(j<0?1:2)}return i?row+(i<0?'w':'e'):row}return `p${i}_${j}`};
+const plotCell=id=>{const m=/^p(-?\d{1,3})_(-?\d{1,3})$/.exec(id);if(m)return [+m[1],+m[2]];const r=PLOTS[id];return r&&[Math.round((r[0]+3)/7),r[2]===-14?-2:r[2]===-7?-1:r[2]===1?0:1]};
+function plotDef(id){if(PLOTS[id])return PLOTS[id];const c=plotCell(id);if(!c)return null;const [i,j]=c;if(Math.abs(i)>140||Math.abs(j)>140||cellPlot(i,j)!==id)return null;const z=j>=0?7*j+1:j===-1?-7:7*j;return PLOTS[id]=[7*i-3,7*i+3,z,j===-1?0:z+6]}
+const inPlot=(x,z)=>{const p=city.plots||{},i=Math.floor((x+3)/7),j=z>=1?Math.floor((z-1)/7):z>=-7?-1:Math.floor(z/7),id=cellPlot(i,j);if(id&&p[id])return true;
+ return BASE_PLOTS.some(o=>{if(!p[o])return false;const [a,b,c,d]=plotArea(o);return x>=a&&x<=b&&z>=c&&z<=d})};
+const openPlots=()=>{const ids=new Set(BASE_PLOTS);for(const id of Object.keys(city.plots||{})){const c=plotDef(id)&&plotCell(id);if(c)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=cellPlot(c[0]+a,c[1]+b);if(n&&plotDef(n))ids.add(n)}}return [...ids].filter(id=>!city.plots[id]&&plotOpen(id))};
+// Saves made with the old whole-island rings keep all of that land, as ordinary plots.
+function convertRings(){const n=6*city.rings,x0=-17-n,x1=Math.max(17,eastEdge())+n,zz=14+n;city.rings=0;city.plots||={};
+ for(let i=Math.floor((x0+3)/7);i<=Math.floor((x1+3)/7);i++)for(let j=Math.floor(-zz/7);j<=Math.floor((zz-1)/7);j++){const id=cellPlot(i,j);if(id&&plotDef(id))city.plots[id]=true}}
+const landBox=()=>{let a=-17,b=Math.max(17,eastEdge()),c=14;for(const id of Object.keys(city.plots||{})){const r=plotDef(id);if(r){a=Math.min(a,r[0]);b=Math.max(b,r[1]);c=Math.max(c,-r[2],r[3])}}return [a,b,c]};
 function roadAt(x,z){return city.tiles[x+','+z]?.t==='road'}
 function roadAxis(x,z){const a=roadAt(x-1,z)||roadAt(x+1,z),b=roadAt(x,z-1)||roadAt(x,z+1);return a===b?null:a?'x':'z'}
 function alongRoad(x,z,st){if(st.name!=='tram'||!roadAt(x,z))return false;const [dx,dz]=roadAxis(x,z)==='x'?[1,0]:[0,1];return st.cells.has(key(x+dx,z+dz))||st.cells.has(key(x-dx,z-dz))}
@@ -894,17 +905,12 @@ function updateExpansion(){
   b.innerHTML=`${q.power?'<span>⚡ Power</span>':''}<span style="font-size:1.25em">${currency(q.price)}</span><span>${need}</span>`}
 }
 function closeExpansion(){if(!expandOn)return;expandOn=false;expLayer.hidden=true;stage.classList.remove('expanding');touchesExp.clear();cameraUpdate()}
-function addRingButton(){const left=Object.keys(PLOTS).filter(id=>!city.plots[id]).length,n=city.rings||0,price=25000+10000*n,b=document.createElement('button');
- b.type='button';b.style.cssText=card+';right:10px;top:10px;padding:10px 14px;background:#274b3f;font-size:14px;z-index:2';
- b.textContent=left?`Endless expansion: buy ${left} more plots first`:`Expand whole island (${n+1}) · ${currency(price)}`;
- b.onclick=()=>{if(left)return;if(city.cash<price){notify(`Needs ${currency(price)}.`);return}const before=snapshot('island expansion');city.cash-=price;city.rings=n+1;finishEdit(before);openExpansion()};expLayer.append(b)}
 function openExpansion(){
  if(visiting)return;
  if(dialog.open)dialog.close();if(!expandOn)expView={x:0,z:0,zoom:1};expandOn=true;stage.classList.add('expanding');moving=null;paintGroup.clear();hover.visible=false;
  expLayer.hidden=false;expLayer.replaceChildren();
  const back=document.createElement('button');back.type='button';back.textContent='✕ Back to island';back.style.cssText=card+';left:10px;top:10px;padding:10px 14px;background:#274b3f;font-size:14px;z-index:2';back.onclick=closeExpansion;expLayer.append(back);
- addRingButton();
- for(const id of Object.keys(PLOTS)){if(city.plots[id]||!plotOpen(id))continue;const b=document.createElement('button');b.type='button';b.dataset.plot=id;b.style.cssText=card;
+ for(const id of openPlots()){const b=document.createElement('button');b.type='button';b.dataset.plot=id;b.style.cssText=card;
   b.onclick=()=>{const q=expQuote(id);if(q.wait){notify(`Buy ${q.wait} more plots first.`);return}
    const [a,c,d,e]=PLOTS[id],sx=(a+c)/2,sz=(d+e)/2-1;if(q.power&&footprint(sx,sz,2,4).some(k=>{const [x,z]=tileXY(k);return lotAt(x,z)||city.lines[k]||city.tracks[k]})){notify('Clear the middle of this plot first.');return}if(city.pop<q.pop||city.cash<q.price){notify(`Needs ${q.pop} residents and ${currency(q.price)}.`);return}
    const before=snapshot('island expansion');city.cash-=q.price;city.plots[id]=true;if(q.power)city.tiles[key(sx,sz)]={...westStation};finishEdit(before);openExpansion();
@@ -1012,8 +1018,7 @@ const CELL=2.62, Z=10, NS_ROWS=3, NS_HALF=7;
 function baseGrid(x,z){return Math.abs(x)<=10&&Math.abs(z)<=7&&(Math.abs(x)<9||Math.abs(z)<6)}
 const legacyPlot=(x,z)=>city.legacyNorth&&x>=-7&&x<=7&&z>=-10&&z<=-8;
 function extraNS(x,z){return Math.abs(x)<=NS_HALF&&(z<=-8&&z>=-7-NS_ROWS*city.north||z>=8&&z<=7+NS_ROWS*city.south)}
-const ringBox=()=>{const n=6*(city.rings||0);return [-17-n,Math.max(17,eastEdge())+n,14+n]};
-function buildable(x,z){if(city.rings){const [a,b,c]=ringBox();if(Number.isInteger(x)&&Number.isInteger(z)&&x>=a&&x<=b&&Math.abs(z)<=c)return true}if(inPlot(x,z))return true;return Number.isInteger(x)&&Number.isInteger(z)&&(baseGrid(x,z)||legacyPlot(x,z)||extraNS(x,z)||x>=11&&x<=(landRows(city.growth)[z+7]||0))}
+function buildable(x,z){if(city.rings)convertRings();if(inPlot(x,z))return true;return Number.isInteger(x)&&Number.isInteger(z)&&(baseGrid(x,z)||legacyPlot(x,z)||extraNS(x,z)||x>=11&&x<=(landRows(city.growth)[z+7]||0))}
 const T=window.THREE;
 if(!T){$('#fallback').hidden=false;$('#fallback').textContent='The Three.js engine could not be loaded.';return}
 const scene=new T.Scene(), camera=new T.OrthographicCamera(), waterColor=0x88cdd7;
@@ -1066,7 +1071,7 @@ let coast=[],shoreVersion='';
 function islandLayer(scale,y,color,side,depth){const shape=new T.Shape();coast.forEach((v,i)=>i?shape.lineTo(v.x*scale,-v.z*scale):shape.moveTo(v.x*scale,-v.z*scale));shape.closePath();const geo=depth?new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:1}):new T.ShapeGeometry(shape);
  const m=new T.Mesh(geo,depth?[mat(color),mat(side)]:mat(color));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;if(depth)m.castShadow=true;shore.add(m)}
 // Push the natural coastline outward around bought plots, so every beach layer follows one organic outline.
-function growCoast(base){const rects=Object.keys(city.plots||{}).filter(id=>PLOTS[id]).map(id=>{const [a,b,c,d]=plotArea(id);return [(a-.5)*CELL-1,(b+.5)*CELL+1,(c-.5)*CELL-1,(d+.5)*CELL+1]});
+function growCoast(base){const rects=Object.keys(city.plots||{}).filter(id=>plotDef(id)).map(id=>{const [a,b,c,d]=plotArea(id);return [(a-.5)*CELL-1,(b+.5)*CELL+1,(c-.5)*CELL-1,(d+.5)*CELL+1]});
  if(!rects.length)return base;const n=240,wrap=i=>(i+n)%n;
  // Resample at even angles so uneven points can't fold the beach into jagged notches.
  const rays=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,dx=Math.cos(a)||1e-6,dz=Math.sin(a)||1e-6;let r=0;
@@ -1075,10 +1080,8 @@ function growCoast(base){const rects=Object.keys(city.plots||{}).filter(id=>PLOT
   return {dx,dz,r,need}});
  const smooth=(list,w)=>list.map((_,i)=>{let sum=0,total=0;for(let j=-w;j<=w;j++){const k=w+1-Math.abs(j);sum+=list[wrap(i+j)]*k;total+=k}return sum/total});
  const wide=rays.map((_,i)=>{let m=0;for(let j=-9;j<=9;j++)m=Math.max(m,rays[wrap(i+j)].need);return m});
- const grown=smooth(wide,11),radius=smooth(rays.map((q,i)=>Math.max(q.r,grown[i]+.6*Math.sin(i/n*Math.PI*14))),5);
+ const grown=smooth(wide,11),radius=smooth(rays.map((q,i)=>Math.max(q.r,q.need,grown[i]+.6*Math.sin(i/n*Math.PI*14))),5);
  const out=rays.map((q,i)=>({x:q.dx*radius[i],z:q.dz*radius[i]}));out.push({...out[0]});return out}
-function ringCoast(){const [a,b,c]=ringBox(),x0=(a-3)*CELL,x1=(b+3)*CELL,z=(c+3)*CELL,mx=(x0+x1)/2,hx=(x1-x0)/2,p=[];
- for(let i=0;i<200;i++){const t=i/200*Math.PI*2,q=v=>Math.sign(v)*Math.abs(v)**.22;p.push({x:(mx+hx*q(Math.cos(t))*1.04)/.917,z:z*q(Math.sin(t))*1.04/.917})}p.push({...p[0]});return p}
 /* ---- Builders, currencies, seasons, photo mode ---- */
 const wallet=()=>city.wallet||={shells:0,gems:0,hammers:1,tokens:0};
 const workers=()=>city.workers||2;
@@ -1110,12 +1113,12 @@ function give(r){for(const [k,n] of Object.entries(r))k==='cash'?city.cash+=n:wa
 function seasonal(c){const s=SEASONS[season()];if(!s)return c;const [, , ,t,k]=s;return [16,8,0].reduce((o,h)=>o|Math.round((c>>h&255)*(1-k)+(t>>h&255)*k)<<h,0)}
 function rebuildShore(){
  const version=`${season()}:${city.island}:${city.rings}:${city.growth}:${city.north}:${city.south}:${!!city.legacyNorth}:${Object.keys(city.plots||{})}`;if(shoreVersion===version)return;shoreVersion=version;
- shore.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});shore.clear();coast=city.rings?ringCoast():growCoast(coastFor(city.growth));
+ shore.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});shore.clear();if(city.rings)convertRings();coast=growCoast(coastFor(city.growth));
  islandLayer(1.145,-1.62,0x6fbfcc,0,0);islandLayer(1.08,-1.55,0x8bd3cd,0,0);islandLayer(1.04,-1.49,0xb7e2ca,0,0);
  islandLayer(1.01,-1.54,0xe6c78e,0x99916d,.68);islandLayer(.978,-.9,0xe9cd93,0xc5a675,.68);{const [top,side]=[[0x96b962,0x7f984f],[0xbfc473,0x9fa55c],[0x44704a,0x365a3c]][city.island||0];islandLayer(.917,-.31,seasonal(top),seasonal(side),.30)}
  batch=new Map();
  for(let i=0;i<coast.length-1;i+=coast.length>200?4:2){const v=coast[i],next=coast[i+1],a=Math.atan2(next.z-v.z,next.x-v.x);part('plane',foam,v.x*1.047,-1.47,v.z*1.047,.42+(i%9)*.12,.065,1,-Math.PI/2,0,-a,scene,false);if(i%3===0)part('rock',i%4?0xb4ae93:0xd1c2a0,v.x*.97,-.46,v.z*.97,1.1+(i%5)*.15,.75,.95,.25,i)}
- const [lx,rx,zz]=ringBox();for(let z=-zz;z<=zz;z++)for(let x=lx;x<=rx;x++)if(buildable(x,z))part('box',seasonal(grass[((x+14+Math.abs(z*3))%grass.length+grass.length)%grass.length]),x*CELL,.014,z*CELL,CELL-.027,.08,CELL-.027,0,0,0,scene,false);
+ if(city.rings)convertRings();const [lx,rx,zz]=landBox();for(let z=-zz;z<=zz;z++)for(let x=lx;x<=rx;x++)if(buildable(x,z))part('box',seasonal(grass[((x+14+Math.abs(z*3))%grass.length+grass.length)%grass.length]),x*CELL,.014,z*CELL,CELL-.027,.08,CELL-.027,0,0,0,scene,false);
  finishBatch(shore);
 }
 const ocean=new T.ShaderMaterial({
@@ -1469,7 +1472,7 @@ function buildStyled(e,x,z,tx,tz){const [w,h]=shape(e),cx=x+(w-1)*CELL/2,cz=z+(h
  lotTransform=null;
 }
 const mini=$('#mini').getContext('2d');
-function drawMini(){/*ground only*/if(!mini)return;const night=daylightAt(city.time)<.35,extent=(city.growth*6+(city.rings||0)*12)*CELL,zext=((city.north+city.south)*NS_ROWS+(city.rings||0)*12)*CELL,mult=Math.min(98/(98+extent*1.15),82/(82+zext*1.1));mini.fillStyle=night?'#214559':'#8ec9d1';mini.fillRect(0,0,300,190);mini.save();mini.translate(150-extent/2*2.8*mult,103+(city.north-city.south)*NS_ROWS*CELL/2*2.56*mult);mini.scale(2.80*mult,2.56*mult);
+function drawMini(){/*ground only*/if(!mini)return;const night=daylightAt(city.time)<.35,[bx0,bx1,bz]=landBox(),extent=Math.max(city.growth*6,-17-bx0+bx1-Math.max(17,eastEdge()))*CELL,zext=Math.max((city.north+city.south)*NS_ROWS,(bz-14)*2)*CELL,mult=Math.min(98/(98+extent*1.15),82/(82+zext*1.1));mini.fillStyle=night?'#214559':'#8ec9d1';mini.fillRect(0,0,300,190);mini.save();mini.translate(150-extent/2*2.8*mult,103+(city.north-city.south)*NS_ROWS*CELL/2*2.56*mult);mini.scale(2.80*mult,2.56*mult);
  for(const [s,c] of (night?[[1.10,'#417578'],[1.01,'#a48e6b'],[.925,'#5b7956']]:[[1.10,'#aaddd4'],[1.01,'#e4c58b'],[.925,'#8dae65']])){mini.beginPath();coast.forEach((v,i)=>i?mini.lineTo(v.x*s,v.z*s):mini.moveTo(v.x*s,v.z*s));mini.closePath();mini.fillStyle=c;mini.fill()}
  mini.fillStyle='#a9c674';landRows(city.growth).forEach((x,i)=>{if(x>10)mini.fillRect(10.5*CELL,(i-7.5)*CELL,(x-10)*CELL,CELL)});
  for(const [k,e] of Object.entries(city.tiles)){const [x,z]=tileXY(k),[w,h]=shape(e);mini.fillStyle={road:'#778179',old:'#f5cf79',home:'#b76852',shop:'#587e75',station:'#a45c3e',park:'#5c8e54',civic:'#512f2d',clinic:'#ac5855',workshop:'#96724b',library:'#78588b',train:'#366483',airport:'#a47739',solar:'#c9a243',wind:'#6aa58a',tidal:'#4a85a6'}[e.t]||'#516f56';mini.fillRect(x*CELL-1,z*CELL-1,w*CELL-.57,h*CELL-.57)}
@@ -1482,7 +1485,7 @@ const v=new T.Vector3(), ray=new T.Raycaster(), plane=new T.Plane(new T.Vector3(
 const islandReach=()=>Math.max(40,...coast.map(p=>Math.hypot(p.x,p.z)))*1.15;
 const minZoom=()=>{const a=width/height,c=width<621;return Math.min(.68,Math.max(c?35:29,c?30/a:38/a)*Math.min(1,a)/islandReach())};
 function cameraUpdate(){const aspect=width/height,compact=width<621, half=Math.max(compact?35:29,compact?30/aspect:38/aspect)/zoom;
- if(expandOn){const half=Math.max(16*CELL,19*CELL*height/width,islandReach()*Math.max(1,height/width)*(city.rings?1:0))/expView.zoom,{x,z}=expView;Object.assign(camera,{left:-half*aspect,right:half*aspect,top:half,bottom:-half,near:.1,far:2000});sea.position.set(x,sea.position.y,z);sea.scale.setScalar(40);camera.up.set(0,0,-1);camera.position.set(x,150,z);camera.lookAt(x,0,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();sea.position.x=x;sea.scale.setScalar(Math.max(12,half*Math.max(1,aspect)/40));updateExpansion();return}
+ if(expandOn){const half=Math.max(16*CELL,19*CELL*height/width,islandReach()*Math.max(1,height/width)*(Object.keys(city.plots||{}).length>BASE_PLOTS.length?1:0))/expView.zoom,{x,z}=expView;Object.assign(camera,{left:-half*aspect,right:half*aspect,top:half,bottom:-half,near:.1,far:2000});sea.position.set(x,sea.position.y,z);sea.scale.setScalar(40);camera.up.set(0,0,-1);camera.position.set(x,150,z);camera.lookAt(x,0,z);camera.updateProjectionMatrix();camera.updateMatrixWorld();sea.position.x=x;sea.scale.setScalar(Math.max(12,half*Math.max(1,aspect)/40));updateExpansion();return}
  camera.up.set(0,1,0);{const r=islandReach();pan.x=clamp(pan.x,-r,r);pan.z=clamp(pan.z,-r,r)}
  camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.near=.1;camera.far=Math.max(255,half*4);
  const dx=Math.sin(angle),dz=Math.cos(angle),sx=dz,sz=-dx;const shift=guideOpen&&width>800?Math.min(half*aspect*.16,10):0;const down=compact?-6:2.6;
@@ -2146,7 +2149,7 @@ function cleanCity(d){
  c.ground=Object.fromEntries(Object.entries(d.ground||{}).filter(([k,v])=>xy(k)&&look(v)).map(([k,v])=>[k,look(v)]));
  if(typeof d.season==='string'&&(d.season==='off'||has(SEASONS,d.season)))c.season=d.season;
  for(const m of ['lines','tracks'])c[m]=Object.fromEntries(Object.keys(d[m]||{}).filter(xy).map(k=>[k,true]));
- c.plots=Object.fromEntries(Object.keys(d.plots||{}).filter(id=>has(PLOTS,id)).map(id=>[id,true]));
+ c.plots=Object.fromEntries(Object.keys(d.plots||{}).filter(id=>plotDef(id)).map(id=>[id,true]));
  c.growth=Math.floor(num(d.growth,0,12,0));c.north=Math.floor(num(d.north,0,2,0));c.south=Math.floor(num(d.south,0,2,0));c.legacyNorth=!!d.legacyNorth;
  c.residents=(Array.isArray(d.residents)?d.residents:[]).slice(0,20000).filter(r=>r&&Number.isInteger(r.id)&&r.id>0&&r.id<1e7&&has(c.tiles,r.home)).map(r=>({id:r.id,home:r.home}));
  c.pop=c.residents.length;c.town=cleanTown(d.town);c.island=[1,2].includes(d.island)?d.island:0;c.rings=Math.floor(num(d.rings,0,50,0));c.day=Math.floor(num(d.day,1,1e7,1));
@@ -2472,7 +2475,7 @@ function festiveProp(s,x,z,k=1,n=0){
 const festive=new T.Group();scene.add(festive);
 function decorateLand(){
  festive.traverse(o=>{if(o.isInstancedMesh)o.dispose()});festive.clear();const s=season();if(!s)return;
- const outer=batch;batch=new Map();const [a,b,c]=ringBox();let n=0;
+ const outer=batch;batch=new Map();const [a,b,c]=landBox();let n=0;
  // open tiles, plus the grass beyond the building grid, out to the beach
  for(let x=a-6;x<=b+6;x++)for(let z=-c-6;z<=c+6;z++){
   if(Math.abs(x*73+z*151+x*z*17)%11)continue;const k=key(x,z),X=x*CELL,Z=z*CELL;
