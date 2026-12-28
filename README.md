@@ -2,7 +2,7 @@
 
 **HarborStead** is a cozy 3D island city builder where you turn a small coastal settlement into a thriving town. Build homes, connect roads and power, welcome residents, expand your shoreline, and create a city that feels like home.
 
-🌐 **Play HarborStead:** https://hayateneko.github.io/HarborStead/
+🌐 **Play HarborStead:** https://hayateneko.github.io/harborstead/
 
 ![A HarborStead town on Founding Isle](screenshots/overview.jpg)
 
