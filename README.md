@@ -289,6 +289,15 @@ One small step for man. One giant leap for mankind!
 - Ferry Pass: $80,000. with 100 residents.
 
 ![The Moon](screenshots/moon.jpg)
+
+### 5. Mars
+
+A red rock colony with dust storms.
+
+• Ferry pass: $150,000, with 120 residents.
+
+![Mars](screenshots/mars.jpg)
+
 ---
 
 ## Public Transport
