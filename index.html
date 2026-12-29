@@ -1141,7 +1141,18 @@ const ocean=new T.ShaderMaterial({
   float glint=pow(max(0.,sin(p.x*3.1+clock*2.)*sin(p.y*3.7-clock*1.6)),24.);water+=glint*.55*daylight;}
  water+=step(.5,quality)*shimmer*mix(vec3(.050,.101,.145),vec3(.120,.154,.141),daylight);
  water+=dusk*vec3(.095,.025,.003)*exp(-pow((p.x+5.)/19.,2.));
- if(space>2.5){float d=sin(p.x*.3+sin(p.y*.4+clock*.6)*2.)*sin(p.y*.27+clock*.4);water=mix(vec3(.035,.008,.085),vec3(.02,.19,.17),d*.5+.5)*(.45+.55*daylight);}
+ if(space>2.5){
+   float r=length(p*vec2(.7,1.));
+   float warp=sin(p.x*.11+clock*.12)+sin(p.y*.14-clock*.1);
+   water=mix(vec3(.17,.07,.34),vec3(.035,.018,.12),smoothstep(12.,48.,r+warp*2.));
+   water=mix(water,vec3(.10,.36,.44),(1.-smoothstep(13.,25.,r+warp))*.75);
+   float ripple=pow(.5+.5*sin(r*1.5-clock*1.1+warp),14.)*(1.-smoothstep(16.,32.,r));
+   water+=vec3(.12,.42,.40)*ripple*.35;
+   vec2 cell=floor(p*.9),f=fract(p*.9)-.5;float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+   float twinkle=.5+.5*sin(clock*(.6+h)+h*40.);
+   float dotm=step(.93,h)*(1.-smoothstep(.04,.2,length(f+vec2(fract(h*17.),fract(h*31.))*.4-.2)));
+   water+=mix(vec3(.35,1.,.75),vec3(1.,.5,.9),step(.5,fract(h*7.)))*dotm*twinkle*.7;
+   water*=.7+.3*daylight;}
   else if(space>.5){if(space<1.5){vec2 g=floor(p*1.6);float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);
    water=vec3(.004,.006,.018)+step(.992,h)*(.55+.35*sin(clock*2.+h*900.))*(1.-smoothstep(.12,.32,length(fract(p*1.6)-.5)));}
   else{float d=sin(p.x*.23+sin(p.y*.31)*2.)*sin(p.y*.19+sin(p.x*.17)*2.);water=vec3(.23,.065,.028)*(1.+d*.22)*(.25+.75*daylight);}}
