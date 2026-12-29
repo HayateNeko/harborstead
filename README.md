@@ -294,9 +294,17 @@ One small step for man. One giant leap for mankind!
 
 A red rock colony with dust storms.
 
-• Ferry pass: $150,000, with 120 residents.
+- Ferry pass: $150,000, with 120 residents.
 
 ![Mars](screenshots/mars.jpg)
+
+### 6. Zorvia
+
+Glowing mushrooms, violet seas and friendly aliens.
+
+- Ferry pass: $250,000, with 140 residents.
+
+![Zorvia](screenshots/zorvia.jpg)
 
 ---
 
