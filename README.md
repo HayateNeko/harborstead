@@ -284,7 +284,7 @@ A big city of glass towers, darker greenery, and bright lights.
 
 ### 4. The Moon
 
-One small step for man. One giant leap for mankind!
+Dome habitats and crystals under the stars.
 
 - Ferry Pass: $80,000. with 100 residents.
 
