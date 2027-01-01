@@ -2885,18 +2885,31 @@ const VRM_CRASH='hs-vrm-crash',vrmFlag=n=>{try{localStorage.setItem(VRM_CRASH,n)
 let vrmCrashes=0,vrmQueue=Promise.resolve(),vrmTimer=0,vrmBusy=false;
 try{vrmCrashes=+localStorage.getItem(VRM_CRASH)||0}catch{}
 // Every resident gets a VRM; each crash halves the texture size instead of hiding anyone.
-const vrmTex=()=>Math.max(128,(matchMedia('(pointer: coarse)').matches?512:1024)>>vrmCrashes);
+const vrmTex=()=>Math.max(128,(matchMedia('(pointer: coarse)').matches?256:512)>>vrmCrashes);
 addEventListener('pagehide',()=>{if(vrmBusy)vrmFlag(vrmCrashes)});
 function vrmShrink(scene,max){const done=new Set();scene.traverse(o=>{for(const m of [o.material].flat()){if(!m)continue;if(m.isOutline)m.visible=false;
  for(const t of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)]){const img=t?.isTexture&&t.image;if(!img||done.has(t))continue;done.add(t);
   const k=max/Math.max(img.width,img.height);if(!(k<1))continue;const c=document.createElement('canvas');c.width=Math.max(1,img.width*k|0);c.height=Math.max(1,img.height*k|0);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close?.();t.image=c;t.needsUpdate=true}}})}
 function vrmFree(){const old=Object.values(vrmModels);for(const k in vrmModels)delete vrmModels[k];for(const p of old)p.then(async m=>(await vrmLibs()).V.VRMUtils.deepDispose(m.scene)).catch(()=>{})}
+// Town residents are tiny on screen: fewer triangles, simple shading, no face shapes or outlines.
+const VRM_TRIS=5000,vrmBodies=new Map();let vrmSlim=null,vrmLine=Promise.resolve();
+async function vrmLighten(scene){
+ const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ const total=meshes.reduce((n,o)=>n+(o.geometry.index?.count||0)/3,0),keep=Math.min(1,VRM_TRIS/total);
+ let S=null;try{vrmSlim||=import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_simplifier.module.js');S=(await vrmSlim).MeshoptSimplifier;await S.ready}catch{S=null}
+ for(const o of meshes){const g=o.geometry,m=[o.material].flat()[0];g.clearGroups();g.morphAttributes={};o.morphTargetInfluences=o.morphTargetDictionary=undefined;
+  o.material=new T.MeshLambertMaterial({map:m.map||null,color:m.map?0xffffff:m.color||0xffffff,alphaTest:m.alphaTest||(m.transparent?.5:0),side:m.side});
+  if(S&&keep<1&&g.index){try{const p=g.attributes.position,pos=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)pos.set([p.getX(i),p.getY(i),p.getZ(i)],i*3);
+   const [index]=S.simplify(new Uint32Array(g.index.array),pos,3,Math.max(3,Math.floor(g.index.count*keep/3)*3),.08);g.setIndex(new T.BufferAttribute(index,1))}catch(e){console.warn('VRM simplify skipped',e)}}
+  g.computeBoundingSphere();o.boundingSphere=g.boundingSphere.clone();o.boundingSphere.radius*=1.8;
+ }
+}
 // Each file is parsed once; residents sharing it are light clones.
 const vrmModel=url=>vrmModels[url]||=(vrmQueue=vrmQueue.catch(()=>{}).then(async()=>{
  clearTimeout(vrmTimer);vrmBusy=true;vrmFlag(vrmCrashes+1);
  const {GLTFLoader,V}=await vrmLibs(),loader=new GLTFLoader();loader.register(p=>new V.VRMLoaderPlugin(p));
- const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);vrmShrink(vrm.scene,vrmTex());
+ const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);await vrmLighten(vrm.scene);vrmShrink(vrm.scene,vrmTex());
  vrm.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(vrm.scene);
  const bones=['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'].map(n=>vrm.humanoid.getRawBoneNode(n)?.name);
  return {scene:vrm.scene,bones,min:box.min.y,height:box.max.y-box.min.y};
@@ -2916,32 +2929,40 @@ function vrmRig(model,root){
   return swing=>b.quaternion.copy(inv).multiply(turn.setFromAxisAngle(X,swing)).multiply(lower).multiply(parent).multiply(rest);
  });
 }
-async function vrmDress(g,id,name,height,feet){
+async function vrmDress(g,key,id,name,height,feet){
  try{
   const url=await vrmPick(id,name);if(!url||!g.parent)return;
-  const model=await vrmModel(url);if(!g.parent)return;
-  const {clone}=await vrmLibs(),body=clone(model.scene),root=new T.Group();root.add(body);
-  const rig=vrmRig(model,root),k=height/model.height;root.scale.setScalar(k);root.position.y=feet-model.min*k;
-  body.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.raycast=()=>{};o.castShadow=false}});
+  let made=vrmBodies.get(key);
+  if(made?.url!==url){
+   const model=await vrmModel(url),{clone}=await vrmLibs();
+   await (vrmLine=vrmLine.then(()=>new Promise(requestAnimationFrame))); // one new body per frame
+   if(!g.parent)return;
+   const body=clone(model.scene),root=new T.Group();root.add(body);
+   const rig=vrmRig(model,root),k=height/model.height;root.scale.setScalar(k);root.position.y=feet-model.min*k;
+   body.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false}});
+   made={url,root,rig};vrmBodies.set(key,made);
+  }
+  if(!g.parent)return;
+  const {root,rig}=made;
   for(const c of g.children)c.visible=false; // hidden blocks stay as the tap target and fallback
   g.add(root);
-  const last=g.position.clone();let phase=0,movedAt=-1e9;const update=g.updateMatrixWorld;
+  const last=g.position.clone();let phase=0,movedAt=-1e9,posedAt=0;const update=g.updateMatrixWorld;
   g.updateMatrixWorld=function(force){const now=performance.now(),d=Math.hypot(this.position.x-last.x,this.position.z-last.z);
    if(d>1e-4){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
-   const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
-   rig.forEach((pose,i)=>pose?.(i===0?s:i===1?-s:i===2?-s*.6:s*.6));update.call(this,force)};
-  g.addEventListener('removed',()=>body.traverse(o=>o.skeleton?.dispose()));
+   if(now-posedAt>50){posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
+    rig.forEach((pose,i)=>pose?.(i===0?s:i===1?-s:i===2?-s*.6:s*.6))}
+   update.call(this,force)};
  }catch(e){console.warn('VRM resident failed',e);if(!vrmWarned){vrmWarned=true;notify('A resident model could not load.')}}
 }
 // Lock a model to every resident on every island, even ones not on screen.
 function vrmAssign(){for(const r of [city,...Object.values(city.others||{})].flatMap(w=>w.residents||[]))if(!vrmSave.picks[r.id])vrmPick(r.id,nameOf(r.id))}
 const blockWalkers=syncWalkers;
-syncWalkers=s=>{blockWalkers(s);vrmAssign();if(city.island>2)return;for(const w of walkers)vrmDress(w.g,w.id,nameOf(w.id),.74,.08)};
+syncWalkers=s=>{blockWalkers(s);vrmAssign();if(city.island>2)return;for(const w of walkers)vrmDress(w.g,'town'+w.id,w.id,nameOf(w.id),.74,.08)};
 const blockFolk=spawnFolk;
-spawnFolk=function(){blockFolk();if(city.island>2)return;const n=city.residents.length;actors.forEach((a,i)=>vrmDress(a.g,n?city.residents[(i*7)%n].id:null,a.name,eye*1.08,0))};
+spawnFolk=function(){blockFolk();if(city.island>2)return;const n=city.residents.length;actors.forEach((a,i)=>vrmDress(a.g,'view'+i,n?city.residents[(i*7)%n].id:null,a.name,eye*1.08,0))};
 const vrmSettings=$('#settings').onclick;
 $('#settings').onclick=function(...a){vrmSettings.apply(this,a);const b=$('#kemi');if(!b)return;
- b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;vrmCrashes=0;vrmFlag(0);vrmFree();b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
+ b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;vrmCrashes=0;vrmFlag(0);vrmFree();vrmBodies.clear();b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
