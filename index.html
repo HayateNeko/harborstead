@@ -932,7 +932,7 @@ function openResidents(id){if(visiting)return;const s=stats(),p=s.people.find(p=
  if(id){const b=$(`#roster [data-resident="${p.id}"]`);b?.focus()}
 }
 $('#residents').onclick=()=>openResidents();
-$('#settings').onclick=()=>{if(visiting)return;const s=stats(); showDialog(`<h2 id="dialogTitle">City settings</h2><p>Balance taxes with happiness. A copy of your city is saved in this browser after each change.</p><div class="settings-row"><span>Appearance</span><button class="toggle" id="theme" aria-pressed="${city.dark}">${icon('moon')} Dark mode</button></div><div class="settings-row"><span>Weather events</span><button class="toggle" id="wxToggle" aria-pressed="${city.weatherOn}">${icon('rain')} Weather</button></div><div class="settings-row"><span>Mobile mode</span><button class="toggle" id="mobToggle" aria-pressed="${mobileOn()}">${icon('cursor')} Touch</button></div><div class="settings-row"><span>Music</span><button class="toggle" id="musicToggle" aria-pressed="${sfx.S.music}">${icon('music')} Music</button></div><input id="musicVol" type="range" min="0" max="100" value="${Math.round(sfx.S.musicVol*100)}" aria-label="Music volume"><small class="credit">Music: “Beach Vibes” by The Mountain, “Chillwave” by The Mountain, “Lofi Beats Feeling” by Sub-Clair, “Technology” by Sub-Clair, “Beach Resort” by PurrpleCat, “Discovery” by PurrpleCat</small><div class="settings-row"><span>Sound effects</span><button class="toggle" id="sfxToggle" aria-pressed="${sfx.S.sfx}">${icon('sound')} Sound</button></div><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(sfx.S.sfxVol*100)}" aria-label="Effects volume"><label for="tax">Local tax rate <output id="taxVal">${city.tax}%</output></label><input id="tax" type="range" min="0" max="20" value="${city.tax}"><div class="details"><span>Net income / day</span><b id="income">${currency(s.revenue)}</b><span>Housing capacity</span><b>${s.capacity}</b><span>Available jobs</span><b>${s.jobs}</b><span>Power generated</span><b>${s.supply} units</b></div><h3>Island codes</h3><button class="primary" id="shareIsland">Get my island code</button><button class="primary" id="visitIsland">Visit a friend</button><button class="primary" id="saveCity">Save city</button><button class="primary danger" id="reset">Start over</button>`);
+$('#settings').onclick=()=>{if(visiting)return;const s=stats(); showDialog(`<h2 id="dialogTitle">City settings</h2><p>Balance taxes with happiness. A copy of your city is saved in this browser after each change.</p><div class="settings-row"><span>Appearance</span><button class="toggle" id="theme" aria-pressed="${city.dark}">${icon('moon')} Dark mode</button></div><div class="settings-row"><span>Residents</span><button class="toggle" id="kemi" aria-pressed="${vrmSave.kemi}">Keminomimi Mode</button></div><div class="settings-row"><span>Weather events</span><button class="toggle" id="wxToggle" aria-pressed="${city.weatherOn}">${icon('rain')} Weather</button></div><div class="settings-row"><span>Mobile mode</span><button class="toggle" id="mobToggle" aria-pressed="${mobileOn()}">${icon('cursor')} Touch</button></div><div class="settings-row"><span>Music</span><button class="toggle" id="musicToggle" aria-pressed="${sfx.S.music}">${icon('music')} Music</button></div><input id="musicVol" type="range" min="0" max="100" value="${Math.round(sfx.S.musicVol*100)}" aria-label="Music volume"><small class="credit">Music: “Beach Vibes” by The Mountain, “Chillwave” by The Mountain, “Lofi Beats Feeling” by Sub-Clair, “Technology” by Sub-Clair, “Beach Resort” by PurrpleCat, “Discovery” by PurrpleCat</small><div class="settings-row"><span>Sound effects</span><button class="toggle" id="sfxToggle" aria-pressed="${sfx.S.sfx}">${icon('sound')} Sound</button></div><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(sfx.S.sfxVol*100)}" aria-label="Effects volume"><label for="tax">Local tax rate <output id="taxVal">${city.tax}%</output></label><input id="tax" type="range" min="0" max="20" value="${city.tax}"><div class="details"><span>Net income / day</span><b id="income">${currency(s.revenue)}</b><span>Housing capacity</span><b>${s.capacity}</b><span>Available jobs</span><b>${s.jobs}</b><span>Power generated</span><b>${s.supply} units</b></div><h3>Island codes</h3><button class="primary" id="shareIsland">Get my island code</button><button class="primary" id="visitIsland">Visit a friend</button><button class="primary" id="saveCity">Save city</button><button class="primary danger" id="reset">Start over</button>`);
  wireCodes();
  $('#theme').onclick=()=>{city.dark=!city.dark;$('#theme').setAttribute('aria-pressed',String(city.dark));updatePrefs();applyLighting();save()};
  $('#wxToggle').onclick=()=>{city.weatherOn=!city.weatherOn;$('#wxToggle').setAttribute('aria-pressed',String(city.weatherOn));if(!city.weatherOn){const had=city.weather.type!=='clear';city.weather={type:'clear',left:0};if(had)rebuild()}save();updateUI()};
@@ -2854,6 +2854,81 @@ const draw=()=>{const box=$('#markers');box.querySelectorAll('.timer-pin').forEa
 const rebuild0=rebuild;rebuild=(...a)=>{rebuild0(...a);draw()};
 setInterval(()=>{for(const el of $('#markers').querySelectorAll('.timer-pin')){const e=city.tiles[el.tile];if(e?.build)el.textContent=left(e)}},500);
 const st=document.createElement('style');st.textContent='#markers .timer-pin{width:auto;height:auto;min-width:0;min-height:0;padding:3px 8px;border:2px solid #fff;border-radius:10px;background:#274b3f;color:#fff;font:700 12px inherit;white-space:nowrap;pointer-events:none}#markers .timer-pin[hidden]{display:none}';document.head.append(st)}
+/* ---- VRM residents: gender-locked models, saved with the city, Keminomimi Mode ---- */
+const VRM_KEY='harborstead-vrm',FEMALE=new Set(['Mara','Nina','Ivy','June','Ada','Tess','Orla','Mei','Zora']);
+let vrmSave={kemi:false,picks:{}},vrmKit=null,vrmWarned=false;
+try{const v=JSON.parse(localStorage.getItem(VRM_KEY)||'{}');vrmSave={kemi:!!v.kemi,picks:v.picks||{}}}catch{}
+let vrmQueued=false;
+const vrmStore=()=>{if(visiting||vrmQueued)return;vrmQueued=true;queueMicrotask(()=>{vrmQueued=false;try{localStorage.setItem(VRM_KEY,JSON.stringify(vrmSave))}catch{}})};
+const vrmLists={},vrmModels={};
+// GitHub Pages cannot list folders: ask the GitHub API, then fall back to a server's folder page.
+async function vrmFind(folder){
+ const ok=a=>a.filter(n=>/\.vrm$/i.test(n)),cache='hs-vrm-list-'+folder;
+ try{const user=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'hayateneko',repo=location.hostname.endsWith('.github.io')&&location.pathname.split('/')[1]||'harborstead';
+  const r=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/Models/${folder}`);
+  if(r.ok){const a=ok((await r.json()).map(f=>f.name));if(a.length){try{localStorage.setItem(cache,JSON.stringify(a))}catch{}return a}}}catch{}
+ try{const a=JSON.parse(localStorage.getItem(cache));if(a?.length)return a}catch{}
+ try{const h=await (await fetch(`Models/${folder}/`)).text();return ok([...h.matchAll(/href="([^"?#]+)"/g)].map(m=>decodeURIComponent(m[1].split('/').pop())))}catch{return []}
+}
+const vrmList=f=>vrmLists[f]||=vrmFind(f).then(a=>{if(!a.length){delete vrmLists[f];if(!vrmWarned){vrmWarned=true;notify(`No VRM models found in Models/${f}/.`)}}return a});
+// Libraries load on demand and share the game's own copy of three.js.
+const vrmLibs=()=>vrmKit||=(async()=>{
+ const names=Object.keys(T).filter(n=>/^[A-Za-z_$][\w$]*$/.test(n)&&n!=='default');
+ const shim=URL.createObjectURL(new Blob([`export const {${names}}=window.THREE;`],{type:'text/javascript'}));
+ const map=document.createElement('script');map.type='importmap';
+ map.textContent=JSON.stringify({imports:{three:shim,'three/addons/':'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'}});document.head.append(map);
+ const [g,s,v]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js'),import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js')]);
+ return {GLTFLoader:g.GLTFLoader,clone:s.clone,V:v};
+})();
+// Each file is parsed once; residents sharing it are light clones.
+const vrmModel=url=>vrmModels[url]||=(async()=>{
+ const {GLTFLoader,V}=await vrmLibs(),loader=new GLTFLoader();loader.register(p=>new V.VRMLoaderPlugin(p));
+ const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);
+ vrm.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(vrm.scene);
+ const bones=['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'].map(n=>vrm.humanoid.getRawBoneNode(n)?.name);
+ return {scene:vrm.scene,bones,min:box.min.y,height:box.max.y-box.min.y};
+})().catch(e=>{delete vrmModels[url];throw e});
+async function vrmPick(id,name){
+ const folder=vrmSave.kemi?'Keminomimi':FEMALE.has(name.split(' ')[0])?'Female':'Male',list=await vrmList(folder);if(!list.length)return null;
+ let path=id!=null&&vrmSave.picks[id];
+ if(!path||!path.startsWith(folder+'/')||!list.includes(path.slice(folder.length+1))){path=folder+'/'+pickOf(list);if(id!=null){vrmSave.picks[id]=path;vrmStore()}}
+ return 'Models/'+path.split('/').map(encodeURIComponent).join('/');
+}
+function vrmRig(model,root){
+ const X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),at=new T.Vector3(),to=new T.Vector3();root.updateMatrixWorld(true);
+ return model.bones.map((n,i)=>{const b=n&&root.getObjectByName(n);if(!b)return null;
+  const parent=b.parent.getWorldQuaternion(new T.Quaternion()),rest=b.quaternion.clone();let down=0;
+  if(i>1&&b.children[0]){b.getWorldPosition(at);b.children[0].getWorldPosition(to);down=-Math.sign(to.x-at.x)*1.25}
+  const lower=new T.Quaternion().setFromAxisAngle(Z,down),turn=new T.Quaternion(),inv=parent.clone().invert();
+  return swing=>b.quaternion.copy(inv).multiply(turn.setFromAxisAngle(X,swing)).multiply(lower).multiply(parent).multiply(rest);
+ });
+}
+async function vrmDress(g,id,name,height,feet){
+ try{
+  const url=await vrmPick(id,name);if(!url||!g.parent)return;
+  const model=await vrmModel(url);if(!g.parent)return;
+  const {clone}=await vrmLibs(),body=clone(model.scene),root=new T.Group();root.add(body);
+  const rig=vrmRig(model,root),k=height/model.height;root.scale.setScalar(k);root.position.y=feet-model.min*k;
+  body.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.raycast=()=>{};o.castShadow=false}});
+  for(const c of g.children)c.visible=false; // hidden blocks stay as the tap target and fallback
+  g.add(root);
+  const last=g.position.clone();let phase=0,movedAt=-1e9;const update=g.updateMatrixWorld;
+  g.updateMatrixWorld=function(force){const now=performance.now(),d=Math.hypot(this.position.x-last.x,this.position.z-last.z);
+   if(d>1e-4){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
+   const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
+   rig.forEach((pose,i)=>pose?.(i===0?s:i===1?-s:i===2?-s*.6:s*.6));update.call(this,force)};
+  g.addEventListener('removed',()=>body.traverse(o=>o.skeleton?.dispose()));
+ }catch(e){console.warn('VRM resident failed',e);if(!vrmWarned){vrmWarned=true;notify('A resident model could not load.')}}
+}
+// Lock a model to every resident on every island, even ones not on screen.
+function vrmAssign(){for(const r of [city,...Object.values(city.others||{})].flatMap(w=>w.residents||[]))if(!vrmSave.picks[r.id])vrmPick(r.id,nameOf(r.id))}
+const blockWalkers=syncWalkers;
+syncWalkers=s=>{blockWalkers(s);vrmAssign();if(city.island>2)return;for(const w of walkers)vrmDress(w.g,w.id,nameOf(w.id),.74,.08)};
+const blockFolk=spawnFolk;
+spawnFolk=function(){blockFolk();if(city.island>2)return;const n=city.residents.length;actors.forEach((a,i)=>vrmDress(a.g,n?city.residents[(i*7)%n].id:null,a.name,eye*1.08,0))};
+const vrmSettings=$('#settings').onclick;
+$('#settings').onclick=function(...a){vrmSettings.apply(this,a);const b=$('#kemi');if(!b)return;
+ b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
