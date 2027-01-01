@@ -2880,14 +2880,27 @@ const vrmLibs=()=>vrmKit||=(async()=>{
  const [g,s,v]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js'),import('https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js')]);
  return {GLTFLoader:g.GLTFLoader,clone:s.clone,V:v};
 })();
+// A load that never settles counts as a crash.
+const VRM_CRASH='hs-vrm-crash',vrmFlag=n=>{try{localStorage.setItem(VRM_CRASH,n)}catch{}};
+let vrmCrashes=0,vrmQueue=Promise.resolve(),vrmTimer=0,vrmBusy=false;
+try{vrmCrashes=+localStorage.getItem(VRM_CRASH)||0}catch{}
+// Every resident gets a VRM; each crash halves the texture size instead of hiding anyone.
+const vrmTex=()=>Math.max(128,(matchMedia('(pointer: coarse)').matches?512:1024)>>vrmCrashes);
+addEventListener('pagehide',()=>{if(vrmBusy)vrmFlag(vrmCrashes)});
+function vrmShrink(scene,max){const done=new Set();scene.traverse(o=>{for(const m of [o.material].flat()){if(!m)continue;if(m.isOutline)m.visible=false;
+ for(const t of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)]){const img=t?.isTexture&&t.image;if(!img||done.has(t))continue;done.add(t);
+  const k=max/Math.max(img.width,img.height);if(!(k<1))continue;const c=document.createElement('canvas');c.width=Math.max(1,img.width*k|0);c.height=Math.max(1,img.height*k|0);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close?.();t.image=c;t.needsUpdate=true}}})}
+function vrmFree(){const old=Object.values(vrmModels);for(const k in vrmModels)delete vrmModels[k];for(const p of old)p.then(async m=>(await vrmLibs()).V.VRMUtils.deepDispose(m.scene)).catch(()=>{})}
 // Each file is parsed once; residents sharing it are light clones.
-const vrmModel=url=>vrmModels[url]||=(async()=>{
+const vrmModel=url=>vrmModels[url]||=(vrmQueue=vrmQueue.catch(()=>{}).then(async()=>{
+ clearTimeout(vrmTimer);vrmBusy=true;vrmFlag(vrmCrashes+1);
  const {GLTFLoader,V}=await vrmLibs(),loader=new GLTFLoader();loader.register(p=>new V.VRMLoaderPlugin(p));
- const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);
+ const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);vrmShrink(vrm.scene,vrmTex());
  vrm.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(vrm.scene);
  const bones=['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'].map(n=>vrm.humanoid.getRawBoneNode(n)?.name);
  return {scene:vrm.scene,bones,min:box.min.y,height:box.max.y-box.min.y};
-})().catch(e=>{delete vrmModels[url];throw e});
+}).finally(()=>{vrmTimer=setTimeout(()=>{vrmBusy=false;vrmFlag(vrmCrashes)},15000)})).catch(e=>{delete vrmModels[url];throw e});
 async function vrmPick(id,name){
  const folder=vrmSave.kemi?'Keminomimi':FEMALE.has(name.split(' ')[0])?'Female':'Male',list=await vrmList(folder);if(!list.length)return null;
  let path=id!=null&&vrmSave.picks[id];
@@ -2928,7 +2941,7 @@ const blockFolk=spawnFolk;
 spawnFolk=function(){blockFolk();if(city.island>2)return;const n=city.residents.length;actors.forEach((a,i)=>vrmDress(a.g,n?city.residents[(i*7)%n].id:null,a.name,eye*1.08,0))};
 const vrmSettings=$('#settings').onclick;
 $('#settings').onclick=function(...a){vrmSettings.apply(this,a);const b=$('#kemi');if(!b)return;
- b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
+ b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;vrmCrashes=0;vrmFlag(0);vrmFree();b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
