@@ -2881,7 +2881,6 @@ function liveFolk(){
   if(!a.line&&!a.rosie&&dist>CELL*14){const s=openNear(fp.x,fp.z,4);if(s.length){const [x,z]=pickOf(s);p.set(x,.06,z);a.path=null}}
   if(dist>3.8)a.met=false;a.g.visible=dist<CELL*8;
   if(!a.el.hidden){if(now>a.until)a.el.hidden=true;else type(a,now)}
-  if(a.el.hidden)a.g.userData.talk=null;else if(a.g.userData.talk?.born!==a.until){const n=a.talkN=((a.talkN??Math.random()*5|0)+1)%5;a.g.userData.talk={born:a.until,n,t:now,cute:!a.rosie&&!!kemiTalk()}}
    if(a.el.hidden&&a.more){if(dist<8.5&&sees(p,.8)){if(now>a.until+400){a.more=0;speak(a,now,true);nextTalk=a.until+500}}else if(now>a.until+1500)a.more=0}
    if(!a.el.hidden||a.more){turnTo(a.g,Math.atan2(fp.x-p.x,fp.z-p.z),dt);p.y=.06}
    else if(!a.rosie)stroll(a,dt,now);
@@ -3022,7 +3021,6 @@ const vrmModel=url=>vrmModels[url]||=(vrmQueue=vrmQueue.catch(()=>{}).then(async
  vrm.scene.traverse(o=>{if(!o.isMesh)return;o.skeleton?.update();const ix=o.geometry.index,n=ix?ix.count:o.geometry.attributes.position.count;
   for(let i=0;i<n;i++){o.getVertexPosition(ix?ix.getX(i):i,v).applyMatrix4(o.matrixWorld);if(v.y<low)low=v.y}});
  if(!Number.isFinite(low))low=box.min.y;
- bones.push(...['leftLowerArm','rightLowerArm','head','spine'].map(n=>vrm.humanoid.getRawBoneNode(n)?.name));
  return {scene:vrm.scene,bones,min:low,height:box.max.y-low};
 }).finally(()=>{vrmTimer=setTimeout(()=>{vrmBusy=false;vrmFlag(vrmCrashes)},15000)})).catch(e=>{delete vrmModels[url];throw e});
 async function vrmPick(id,name){
@@ -3033,37 +3031,13 @@ async function vrmPick(id,name){
  return 'Models/'+path.split('/').map(encodeURIComponent).join('/');
 }
 function vrmRig(model,root){
- const E=new T.Euler(),talk=new T.Quaternion(),X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),at=new T.Vector3(),to=new T.Vector3();root.updateMatrixWorld(true);
+ const X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),at=new T.Vector3(),to=new T.Vector3();root.updateMatrixWorld(true);
  return model.bones.map((n,i)=>{const b=n&&root.getObjectByName(n);if(!b)return null;
   const parent=b.parent.getWorldQuaternion(new T.Quaternion()),rest=b.quaternion.clone();let down=0;
   if((i===2||i===3)&&b.children[0]){b.getWorldPosition(at);b.children[0].getWorldPosition(to);down=-Math.sign(to.x-at.x)*1.25}
   b.getWorldPosition(at);const side=-Math.sign(at.x),lower=new T.Quaternion(),turn=new T.Quaternion(),inv=parent.clone().invert();
-  const pose=(swing,curl=0,e)=>{b.quaternion.copy(inv);if(e)b.quaternion.multiply(talk.setFromEuler(E.set(...e)));b.quaternion.multiply(turn.setFromAxisAngle(X,swing)).multiply(lower.setFromAxisAngle(Z,down+side*curl)).multiply(parent).multiply(rest)};
-  pose.s=-side||1;return pose;
+  return (swing,curl=0)=>b.quaternion.copy(inv).multiply(turn.setFromAxisAngle(X,swing)).multiply(lower.setFromAxisAngle(Z,down+side*curl)).multiply(parent).multiply(rest);
  });
-}
-// Talking poses. Arms are [forward, raise]; forearms [forward bend, upward bend].
-// l/r = arms, head and body = [nod, turn, tilt], hop = height, spin = full turn.
-const sin=Math.sin,abs=Math.abs,TALK=[
- t=>({r:[.2,1.1,0,2.3+sin(t*9)*.4],head:[0,0,.08]}), // wave
- t=>({l:[.3+sin(t*3)*.15,.15,1.2+sin(t*4)*.3,.2],r:[.3-sin(t*3)*.15,.15,1.2-sin(t*4)*.3,.2],head:[sin(t*3)*.05,sin(t*2)*.1,0]}), // gesture
- t=>({r:[.35,.1,1.3+sin(t*5)*.25,.3],head:[sin(t*6)*.06,0,sin(t*2)*.08],body:[.03,sin(t*1.5)*.1,0]}), // chat
- t=>({head:[.1+sin(t*7)*.14,0,0],body:[.04,0,0]}), // nod along
- t=>({l:[.5,.1,1.7,.3],head:[-.2+abs(sin(t*10))*.08,0,0],body:[-.06+abs(sin(t*10))*.05,0,0]}) // laugh
-],CUTE=[
- t=>({l:[.4,.1,1.6,.9],r:[.2,1.2,0,2+sin(t*11)*.45],head:[0,0,.22],body:[0,0,sin(t*5)*.06]}), // cute wave
- t=>({l:[.3,.5+sin(t*5)*.2,.9,1.4],r:[.3,.5-sin(t*5)*.2,.9,1.4],head:[0,0,sin(t*3)*.2],body:[0,sin(t*3)*.15,0]}), // cute gesture
- t=>({l:[.5,.25,1.4,1.9],r:[.5,.25,1.4,1.9],head:[.05,0,.25+sin(t*2)*.05],body:[0,.2,.08]}), // paws by cheeks
- t=>({l:[.2,1.5+sin(t*12)*.2,0,.9],r:[.2,1.5+sin(t*12)*.2,0,.9],head:[-.12,0,0],hop:abs(sin(t*6))*.14}), // excited jumps
- t=>{const k=Math.min(1,(t%2.6)/1.1);return {l:[0,.8,0,.3],r:[0,.8,0,.3],head:[0,0,.18],spin:k*k*(3-2*k)*Math.PI*2,hop:sin(k*Math.PI)*.05}} // twirl
-];
-function talkPose(rig,root,talk,now,base){
- const t=talk?(now-talk.t)/1000:0,p=talk?(talk.cute?CUTE:TALK)[talk.n](t):{},e=Math.min(1,t/.3);
- root.position.y=base+(p.hop||0)*e*root.userData.h;root.rotation.y=p.spin||0;
- if(!talk)return;
- [[2,36,p.l],[3,37,p.r]].forEach(([u,f,v])=>{const a=rig[u],b=rig[f];if(!v)return;
-  a?.(0,0,[-v[0]*e,0,a.s*v[1]*e]);b?.(0,0,[0,-b.s*v[2]*e,b.s*v[3]*e])});
- [[38,p.head],[39,p.body]].forEach(([i,v])=>rig[i]?.(0,0,(v||[0,0,0]).map(n=>n*e)));
 }
 async function vrmDress(g,key,id,name,height,feet){
  try{
@@ -3079,22 +3053,20 @@ async function vrmDress(g,key,id,name,height,feet){
    // One shared skeleton per body, so bones are computed once instead of once per mesh.
    const skins=new Map();body.traverse(o=>{if(!o.isSkinnedMesh)return;const k=o.skeleton.bones.map(b=>b.id)+'|'+o.skeleton.boneInverses.map(m=>m.elements);
     if(skins.has(k))o.bind(skins.get(k),o.bindMatrix);else skins.set(k,o.skeleton)});
-   root.userData.h=height;made={url,root,rig};vrmBodies.set(key,made);
+   made={url,root,rig};vrmBodies.set(key,made);
   }
   if(!g.parent)return;
   const {root,rig}=made;
   for(const c of g.children)c.visible=false; // hidden blocks stay as the tap target and fallback
   g.add(root);
-  const base=root.position.y;const last=g.position.clone();let phase=0,movedAt=-1e9,posedAt=0;const update=g.updateMatrixWorld;
+  const last=g.position.clone();let phase=0,movedAt=-1e9,posedAt=0;const update=g.updateMatrixWorld;
   g.updateMatrixWorld=function(force){const now=performance.now(),d=Math.hypot(this.position.x-last.x,this.position.z-last.z);
    if(d>.002){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
-   const talk=reduced?null:g.userData.talk;
-   if(now-posedAt>(talk?30:50)){posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
+   if(now-posedAt>50){posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
     const a=Math.abs(s),idle=reduced?0:Math.sin(now/700+g.id);
-    rig.forEach((pose,i)=>{if(!pose||i>35)return pose?.(0);if(i<4)return pose(i===0?s:i===1?-s:i===2?-s*.6:s*.6);
+    rig.forEach((pose,i)=>{if(!pose)return;if(i<4)return pose(i===0?s:i===1?-s:i===2?-s*.6:s*.6);
      if(i<6)return pose((i===4?-s:s)*.35,.08+a*.15+idle*.05);
-     const f=(i-6)%15;pose(0,f>=12?.1:(.22+Math.floor(f/3)*.06+(f%3)*.08)+a*.2+idle*.07)});
-    talkPose(rig,root,talk,now,base)}
+     const f=(i-6)%15;pose(0,f>=12?.1:(.22+Math.floor(f/3)*.06+(f%3)*.08)+a*.2+idle*.07)})}
    update.call(this,force)};
  }catch(e){console.warn('VRM resident failed',e);if(!vrmWarned){vrmWarned=true;notify('A resident model could not load.')}}
 }
