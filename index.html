@@ -2893,7 +2893,7 @@ function vrmShrink(scene,max){const done=new Set();scene.traverse(o=>{for(const 
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close?.();t.image=c;t.needsUpdate=true}}})}
 function vrmFree(){const old=Object.values(vrmModels);for(const k in vrmModels)delete vrmModels[k];for(const p of old)p.then(async m=>(await vrmLibs()).V.VRMUtils.deepDispose(m.scene)).catch(()=>{})}
 // Town residents are tiny on screen: fewer triangles, simple shading, no face shapes or outlines.
-const VRM_TRIS=5000,vrmBodies=new Map();let vrmSlim=null,vrmLine=Promise.resolve();
+const VRM_TRIS=15000,vrmBodies=new Map();let vrmSlim=null,vrmLine=Promise.resolve();
 async function vrmLighten(scene){
  const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
  const total=meshes.reduce((n,o)=>n+(o.geometry.index?.count||0)/3,0),keep=Math.min(1,VRM_TRIS/total);
@@ -2901,7 +2901,7 @@ async function vrmLighten(scene){
  for(const o of meshes){const g=o.geometry,m=[o.material].flat()[0];g.clearGroups();g.morphAttributes={};o.morphTargetInfluences=o.morphTargetDictionary=undefined;
   o.material=new T.MeshLambertMaterial({map:m.map||null,color:m.map?0xffffff:m.color||0xffffff,alphaTest:m.alphaTest||(m.transparent?.5:0),side:m.side});
   if(S&&keep<1&&g.index){try{const p=g.attributes.position,pos=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)pos.set([p.getX(i),p.getY(i),p.getZ(i)],i*3);
-   const [index]=S.simplify(new Uint32Array(g.index.array),pos,3,Math.max(3,Math.floor(g.index.count*keep/3)*3),.08);g.setIndex(new T.BufferAttribute(index,1))}catch(e){console.warn('VRM simplify skipped',e)}}
+   const [index]=S.simplify(new Uint32Array(g.index.array),pos,3,Math.max(3,Math.floor(g.index.count*keep/3)*3),.02);g.setIndex(new T.BufferAttribute(index,1))}catch(e){console.warn('VRM simplify skipped',e)}}
   g.computeBoundingSphere();o.boundingSphere=g.boundingSphere.clone();o.boundingSphere.radius*=1.8;
  }
 }
@@ -2940,6 +2940,9 @@ async function vrmDress(g,key,id,name,height,feet){
    const body=clone(model.scene),root=new T.Group();root.add(body);
    const rig=vrmRig(model,root),k=height/model.height;root.scale.setScalar(k);root.position.y=feet-model.min*k;
    body.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false}});
+   // One shared skeleton per body, so bones are computed once instead of once per mesh.
+   const skins=new Map();body.traverse(o=>{if(!o.isSkinnedMesh)return;const k=o.skeleton.bones.map(b=>b.id)+'|'+o.skeleton.boneInverses.map(m=>m.elements);
+    if(skins.has(k))o.bind(skins.get(k),o.bindMatrix);else skins.set(k,o.skeleton)});
    made={url,root,rig};vrmBodies.set(key,made);
   }
   if(!g.parent)return;
