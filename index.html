@@ -2760,7 +2760,7 @@ function stroll(a,dt,now){
  const [tx,tz]=a.path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
  if(d<.12){a.path.shift();if(!a.path.length)a.rest=now+2000+Math.random()*5000;return}
  const step=Math.min(d,a.speed*dt),ux=dx/d,uz=dz/d;
- const crowded=(x,z)=>actors.some(o=>{if(o===a)return false;const q=o.g.position,n=Math.hypot(q.x-x,q.z-z);return n<.62&&n<Math.hypot(q.x-p.x,q.z-p.z)})||Math.hypot(fp.x-x,fp.z-z)<.7&&Math.hypot(fp.x-x,fp.z-z)<Math.hypot(fp.x-p.x,fp.z-p.z);
+ const crowded=(x,z)=>actors.some(o=>{if(o===a)return false;const q=o.g.position,n=Math.hypot(q.x-x,q.z-z);return false})||Math.hypot(fp.x-x,fp.z-z)<.7&&Math.hypot(fp.x-x,fp.z-z)<Math.hypot(fp.x-p.x,fp.z-p.z);
  // straight on, otherwise step around to the right or left
  for(const turn of [0,-.9,.9,-1.6]){const c=Math.cos(turn),n=Math.sin(turn),vx=ux*c-uz*n,vz=ux*n+uz*c,x=p.x+vx*step,z=p.z+vz*step;
   if(canStand(x,z)&&!crowded(x,z)){p.x=x;p.z=z;a.g.rotation.y=Math.atan2(vx,vz);p.y=.06+Math.abs(Math.sin(now/110+a.ox*9))*.03;a.stuck=turn?a.stuck+dt:0;if(a.stuck>3)a.path=null;return}}
@@ -2899,7 +2899,7 @@ async function vrmLighten(scene){
  const total=meshes.reduce((n,o)=>n+(o.geometry.index?.count||0)/3,0),keep=Math.min(1,VRM_TRIS/total);
  let S=null;try{vrmSlim||=import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_simplifier.module.js');S=(await vrmSlim).MeshoptSimplifier;await S.ready}catch{S=null}
  for(const o of meshes){const g=o.geometry,m=[o.material].flat()[0];g.clearGroups();g.morphAttributes={};o.morphTargetInfluences=o.morphTargetDictionary=undefined;
-  o.material=new T.MeshLambertMaterial({map:m.map||null,color:m.map?0xffffff:m.color||0xffffff,alphaTest:m.alphaTest||(m.transparent?.5:0),side:m.side});
+  o.material=new T.MeshLambertMaterial({map:m.map||null,color:m.color||0xffffff,alphaTest:m.alphaTest||(m.transparent?.5:0),side:m.side});
   if(S&&keep<1&&g.index){try{const p=g.attributes.position,pos=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)pos.set([p.getX(i),p.getY(i),p.getZ(i)],i*3);
    const [index]=S.simplify(new Uint32Array(g.index.array),pos,3,Math.max(3,Math.floor(g.index.count*keep/3)*3),.02);g.setIndex(new T.BufferAttribute(index,1))}catch(e){console.warn('VRM simplify skipped',e)}}
   g.computeBoundingSphere();o.boundingSphere=g.boundingSphere.clone();o.boundingSphere.radius*=1.8;
@@ -2911,7 +2911,7 @@ const vrmModel=url=>vrmModels[url]||=(vrmQueue=vrmQueue.catch(()=>{}).then(async
  const {GLTFLoader,V}=await vrmLibs(),loader=new GLTFLoader();loader.register(p=>new V.VRMLoaderPlugin(p));
  const vrm=(await loader.loadAsync(url)).userData.vrm;V.VRMUtils.rotateVRM0(vrm);await vrmLighten(vrm.scene);vrmShrink(vrm.scene,vrmTex());
  vrm.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(vrm.scene);
- const bones=['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'].map(n=>vrm.humanoid.getRawBoneNode(n)?.name);
+ const bones=['leftUpperLeg','rightUpperLeg','leftUpperArm','rightUpperArm'].concat('leftHand','rightHand',['left','right'].flatMap(h=>['Index','Middle','Ring','Little','Thumb'].flatMap(f=>['Proximal','Intermediate','Distal'].map(p=>h+f+p)))).map(n=>vrm.humanoid.getRawBoneNode(n)?.name);
  return {scene:vrm.scene,bones,min:box.min.y,height:box.max.y-box.min.y};
 }).finally(()=>{vrmTimer=setTimeout(()=>{vrmBusy=false;vrmFlag(vrmCrashes)},15000)})).catch(e=>{delete vrmModels[url];throw e});
 async function vrmPick(id,name){
@@ -2924,9 +2924,9 @@ function vrmRig(model,root){
  const X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),at=new T.Vector3(),to=new T.Vector3();root.updateMatrixWorld(true);
  return model.bones.map((n,i)=>{const b=n&&root.getObjectByName(n);if(!b)return null;
   const parent=b.parent.getWorldQuaternion(new T.Quaternion()),rest=b.quaternion.clone();let down=0;
-  if(i>1&&b.children[0]){b.getWorldPosition(at);b.children[0].getWorldPosition(to);down=-Math.sign(to.x-at.x)*1.25}
-  const lower=new T.Quaternion().setFromAxisAngle(Z,down),turn=new T.Quaternion(),inv=parent.clone().invert();
-  return swing=>b.quaternion.copy(inv).multiply(turn.setFromAxisAngle(X,swing)).multiply(lower).multiply(parent).multiply(rest);
+  if((i===2||i===3)&&b.children[0]){b.getWorldPosition(at);b.children[0].getWorldPosition(to);down=-Math.sign(to.x-at.x)*1.25}
+  b.getWorldPosition(at);const side=-Math.sign(at.x),lower=new T.Quaternion(),turn=new T.Quaternion(),inv=parent.clone().invert();
+  return (swing,curl=0)=>b.quaternion.copy(inv).multiply(turn.setFromAxisAngle(X,swing)).multiply(lower.setFromAxisAngle(Z,down+side*curl)).multiply(parent).multiply(rest);
  });
 }
 async function vrmDress(g,key,id,name,height,feet){
@@ -2939,7 +2939,7 @@ async function vrmDress(g,key,id,name,height,feet){
    if(!g.parent)return;
    const body=clone(model.scene),root=new T.Group();root.add(body);
    const rig=vrmRig(model,root),k=height/model.height;root.scale.setScalar(k);root.position.y=feet-model.min*k;
-   body.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false}});
+   body.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.frustumCulled=false;o.castShadow=false}});
    // One shared skeleton per body, so bones are computed once instead of once per mesh.
    const skins=new Map();body.traverse(o=>{if(!o.isSkinnedMesh)return;const k=o.skeleton.bones.map(b=>b.id)+'|'+o.skeleton.boneInverses.map(m=>m.elements);
     if(skins.has(k))o.bind(skins.get(k),o.bindMatrix);else skins.set(k,o.skeleton)});
@@ -2951,9 +2951,12 @@ async function vrmDress(g,key,id,name,height,feet){
   g.add(root);
   const last=g.position.clone();let phase=0,movedAt=-1e9,posedAt=0;const update=g.updateMatrixWorld;
   g.updateMatrixWorld=function(force){const now=performance.now(),d=Math.hypot(this.position.x-last.x,this.position.z-last.z);
-   if(d>1e-4){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
+   if(d>.002){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
    if(now-posedAt>50){posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
-    rig.forEach((pose,i)=>pose?.(i===0?s:i===1?-s:i===2?-s*.6:s*.6))}
+    const a=Math.abs(s),idle=reduced?0:Math.sin(now/700+g.id);
+    rig.forEach((pose,i)=>{if(!pose)return;if(i<4)return pose(i===0?s:i===1?-s:i===2?-s*.6:s*.6);
+     if(i<6)return pose((i===4?-s:s)*.35,.08+a*.15+idle*.05);
+     const f=(i-6)%15;pose(0,f>=12?.1:(.22+Math.floor(f/3)*.06+(f%3)*.08)+a*.2+idle*.07)})}
    update.call(this,force)};
  }catch(e){console.warn('VRM resident failed',e);if(!vrmWarned){vrmWarned=true;notify('A resident model could not load.')}}
 }
@@ -2966,6 +2969,29 @@ spawnFolk=function(){blockFolk();if(city.island>2)return;const n=city.residents.
 const vrmSettings=$('#settings').onclick;
 $('#settings').onclick=function(...a){vrmSettings.apply(this,a);const b=$('#kemi');if(!b)return;
  b.onclick=()=>{vrmSave={kemi:!vrmSave.kemi,picks:{}};vrmWarned=false;vrmCrashes=0;vrmFlag(0);vrmFree();vrmBodies.clear();b.setAttribute('aria-pressed',vrmSave.kemi);vrmStore();syncWalkers(stats())}};
+// Personal space: push overlapping residents apart, sliding past each other instead of stopping.
+const vrmOff=new Map();
+function vrmApart(movers,fixed,min,allowed){
+ for(let n=0;n<4;n++)for(let i=0;i<movers.length;i++){const p=movers[i];
+  for(let j=0;j<movers.length+fixed.length;j++){if(j===i||j<i)continue;const solid=j>=movers.length,q=solid?fixed[j-movers.length]:movers[j];
+   let x=p.x-q.x,z=p.z-q.z,d=Math.hypot(x,z);if(d>=min)continue;if(d<1e-4){x=Math.cos(i*2.4+j);z=Math.sin(i*2.4+j);d=1}
+   const push=(min-Math.min(d,min))*(solid?1:.5),ux=x/d-z/d*.5,uz=z/d+x/d*.5,k=push/Math.hypot(ux,uz);
+   const move=(o,sx,sz)=>{if(!allowed||allowed(o.x+sx,o.z+sz)){o.x+=sx;o.z+=sz}};
+   move(p,ux*k,uz*k);if(!solid)move(q,-ux*k,-uz*k)}}
+}
+const vrmPets=petTick;
+petTick=function(m){
+ const here=walkers.map(w=>w.g.position),route=here.map(p=>[p.x,p.z]);
+ here.forEach((p,i)=>{const o=vrmOff.get(walkers[i].id);if(o){p.x+=o[0]*.96;p.z+=o[1]*.96}});
+ vrmApart(here,folk.visible?actors.map(a=>a.g.position):[],.32);
+ here.forEach((p,i)=>vrmOff.set(walkers[i].id,[p.x-route[i][0],p.z-route[i][1]]));
+ vrmPets(m);
+};
+const vrmView=viewFrame;
+viewFrame=function(){const cam=vrmView();
+ vrmApart(actors.map(a=>a.g.position),[...walkers.map(w=>w.g.position),{x:fp.x,z:fp.z}],.45,canStand);
+ const now=performance.now();for(const a of actors){const t=a.path?.[0];if(t!==a.goal){a.goal=t;a.since=now}else if(t&&now-a.since>6000)a.path=null}
+ return cam};
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
