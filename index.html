@@ -2892,7 +2892,7 @@ function liveFolk(){
   if(!a.line&&!a.rosie&&dist>CELL*14){const s=openNear(fp.x,fp.z,4);if(s.length){const [x,z]=pickOf(s);p.set(x,.06,z);a.path=null}}
   if(dist>3.8)a.met=false;a.g.visible=dist<CELL*8;
   if(!a.el.hidden){if(now>a.until)a.el.hidden=true;else type(a,now)}
-  if(!a.el.hidden){const k=a.g.userData.talk;if(!k||now>k.until)a.g.userData.talk={t:now,until:Math.max(a.until,now+6000),cute:!a.rosie&&!!kemiTalk()};else k.until=Math.max(k.until,a.until)}
+  if(!a.el.hidden){const k=a.g.userData.talk;if(!k||now>k.until)a.g.userData.talk={n:a.talkN=((a.talkN??(Math.random()*2|0))+1)%2,t:now,until:Math.max(a.until,now+6000),cute:!a.rosie&&!!kemiTalk()};else k.until=Math.max(k.until,a.until)}
    if(a.el.hidden&&a.more){if(dist<8.5&&sees(p,.8)){if(now>a.until+400){a.more=0;speak(a,now,true);nextTalk=a.until+500}}else if(now>a.until+1500)a.more=0}
    if(!a.el.hidden||a.more){turnTo(a.g,Math.atan2(fp.x-p.x,fp.z-p.z),dt);p.y=.06}
    else if(!a.rosie)stroll(a,dt,now);
@@ -3053,7 +3053,16 @@ function vrmRig(model,root){
  });
 }
 // Talking animation, keyframed from a reference clip: a normal and a cute (Keminomimi) version. 6s loop.
-const TALK_ARMS={"down":[0.18,-1,0,0.08,-1,0.12],"hip":[0.65,-0.75,-0.15,-0.75,-0.55,0.3],"front":[0.2,-1,0.15,-0.4,-0.7,0.6],"point":[0.35,-0.9,0.2,0.05,1,0.35],"offer":[0.35,-0.9,0.15,0.8,0.15,0.55],"up":[0.55,-0.8,0.15,0.35,0.75,0.55],"wide":[0.75,-0.6,0.2,0.65,-0.6,0.45],"back":[0.2,-1,-0.3,-0.5,-0.8,-0.4],"chin":[0.12,-1,0.3,-0.35,0.9,0.35],"cheek":[0.35,-0.9,0.25,-0.2,1,0.3],"wave":[0.7,-0.5,0.2,0.45,1,0.2],"wing":[0.55,-0.85,0,0.85,-0.4,0.15]},TALK_KEYS=[[[0,"down","hip",0,0,0,0],[0.35,"front","hip",0,0,0,0],[0.65,"point","hip",-0.05,0.05,0,0],[1.1,"offer","hip",0,-0.08,0,0.04],[1.35,"offer","hip",0.08,-0.08,0,0.04],[1.7,"up","up",0,0,0,0],[2.1,"up","up",0.12,0.06,0.03,0],[2.6,"up","up",-0.04,-0.06,0,0],[3.1,"wide","wide",0.1,0,0.18,0],[3.6,"wide","wide",0,0,0.16,0],[4.1,"hip","hip",0,0.18,0.04,0],[4.7,"hip","hip",0.06,0.2,0.04,0],[5.3,"down","hip",0,0.05,0,0],[6,"down","hip",0,0,0,0]],[[0,"back","back",0,0.1,0,0.05],[0.6,"chin","back",0.05,0.22,0.04,0.06],[1.2,"wave","chin",0,-0.22,0,-0.07],[1.6,"wave","chin",0,-0.22,0,-0.07],[2,"cheek","cheek",0.05,0.25,0.05,0.07],[2.7,"cheek","cheek",0.05,-0.25,0.05,-0.07],[3.2,"wing","wing",-0.08,0.15,0.16,0],[3.7,"wing","wing",0,-0.12,0.14,0],[4.2,"chin","chin",0.1,-0.25,0.03,-0.06],[4.9,"chin","chin",0,-0.18,0,-0.04],[5.5,"back","back",0,0.1,0,0.05],[6,"back","back",0,0.1,0,0.05]]];
+const TALK_ARMS={"down":[0.18,-1,0,0.08,-1,0.12],"hip":[0.65,-0.75,-0.15,-0.75,-0.55,0.3],"front":[0.2,-1,0.15,-0.4,-0.7,0.6],"point":[0.35,-0.9,0.2,0.05,1,0.35],"offer":[0.35,-0.9,0.15,0.8,0.15,0.55],"up":[0.55,-0.8,0.15,0.35,0.75,0.55],"wide":[0.75,-0.6,0.2,0.65,-0.6,0.45],"chin":[0.12,-1,0.3,-0.35,0.9,0.35],"cheek":[0.35,-0.9,0.25,-0.2,1,0.3],"wave":[0.7,-0.5,0.2,0.45,1,0.2],"wing":[0.55,-0.85,0,0.85,-0.4,0.15],"clasp":[0.22,-1,0.3,-0.45,-0.7,0.55],"cross":[0.28,-0.95,0.35,-0.85,0.1,0.55],"think":[0.2,-0.9,0.45,-0.4,0.9,0.4],"idea":[0.45,-0.8,0.3,0.2,1,0.35],"cheer":[0.8,0.35,0.2,0.3,1,0.2],"heart":[0.35,-0.85,0.45,-0.75,0.35,0.55]},TALK_KEYS=[[[[0,"down","hip",0,0,0,0],[0.35,"front","hip",0,0,0,0],[0.65,"point","hip",-0.05,0.05,0,0],[1.1,"offer","hip",0,-0.08,0,0.04],[1.35,"offer","hip",0.08,-0.08,0,0.04],[1.7,"up","up",0,0,0,0],[2.1,"up","up",0.12,0.06,0.03,0],[2.6,"up","up",-0.04,-0.06,0,0],[3.1,"wide","wide",0.1,0,0.18,0],[3.6,"wide","wide",0,0,0.16,0],[4.1,"hip","hip",0,0.18,0.04,0],[4.7,"hip","hip",0.06,0.2,0.04,0],[5.3,"down","hip",0,0.05,0,0],[6,"down","hip",0,0,0,0]],[[0,"down","down",0,0,0,0],[0.7,"cross","think",0.08,0.14,0,0.03],[2.1,"cross","think",0.02,0.18,0,0.04],[2.6,"cross","idea",-0.1,0,0,0],[3.1,"cross","idea",0.12,0,0.03,0],[3.5,"cross","idea",-0.03,0,0,0],[4.1,"offer","offer",0.08,-0.1,0.08,-0.03],[5,"offer","offer",0,0.08,0.04,0.03],[6,"down","down",0,0,0,0]]],[[[0,"clasp","clasp",0,0.1,0,0.05],[0.6,"chin","clasp",0.05,0.22,0.04,0.06],[1.2,"wave","chin",0,-0.22,0,-0.07],[1.6,"wave","chin",0,-0.22,0,-0.07],[2,"cheek","cheek",0.05,0.25,0.05,0.07],[2.7,"cheek","cheek",0.05,-0.25,0.05,-0.07],[3.2,"wing","wing",-0.08,0.15,0.16,0],[3.7,"wing","wing",0,-0.12,0.14,0],[4.2,"chin","chin",0.1,-0.25,0.03,-0.06],[4.9,"chin","chin",0,-0.18,0,-0.04],[5.5,"clasp","clasp",0,0.1,0,0.05],[6,"clasp","clasp",0,0.1,0,0.05]],[[0,"clasp","clasp",0,0.1,0,0.05],[0.7,"cheer","cheer",-0.1,0.12,0,0.06],[1.4,"cheer","cheer",-0.1,-0.12,0,-0.06],[2.1,"cheer","cheer",-0.08,0.1,0,0.05],[2.8,"heart","heart",0.05,0.24,0.08,0.07],[3.9,"heart","heart",0.05,-0.24,0.08,-0.07],[4.6,"wave","clasp",0,-0.2,0,-0.05],[5.3,"wave","clasp",0,-0.2,0,-0.05],[6,"clasp","clasp",0,0.1,0,0.05]]]];
+function vrmHull(root,b,step){
+ const arm=new Set(),hull=new Map(),v=new T.Vector3();[b[0],b[1]].forEach(o=>o.traverse(c=>arm.add(c)));
+ root.traverse(o=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const g=o.geometry,ix=g.index,J=g.attributes.skinIndex,W=g.attributes.skinWeight;
+  for(let i=0,n=ix?ix.count:g.attributes.position.count;i<n;i++){const q=ix?ix.getX(i):i;let c=0;for(let d=1;d<4;d++)if(W.getComponent(q,d)>W.getComponent(q,c))c=d;
+   if(arm.has(o.skeleton.bones[J.getComponent(q,c)]))continue;
+   root.worldToLocal(o.getVertexPosition(q,v).applyMatrix4(o.matrixWorld));const k=Math.floor(v.y/step),h=hull.get(k)||[0,0,0];
+   h[0]=Math.max(h[0],Math.abs(v.x));h[1]=Math.max(h[1],v.z);h[2]=Math.max(h[2],-v.z);hull.set(k,h)}});
+ return hull;
+}
 function vrmTalker(model,root){
  const b=model.talkBones.map(n=>n&&root.getObjectByName(n));if(b.some(x=>!x))return null;
  root.updateMatrixWorld(true);
@@ -3062,20 +3071,30 @@ function vrmTalker(model,root){
  const arms=[0,1].map(i=>({out:Math.sign(pos(b[i]).x),u:pos(b[i+2]).sub(pos(b[i])).normalize(),f:pos(b[i+4]).sub(pos(b[i+2])).normalize()}));
  // turn bone j by r (in the character's resting frame), blended by w
  const set=(j,r,w)=>{const {q,p}=rest[j];b[j].quaternion.slerp(p.clone().invert().multiply(r).multiply(p).multiply(q),w)};
- return (t,cute,w)=>{
+ const at=o=>root.worldToLocal(pos(o)),joints=[0,1].map(i=>{const S=at(b[i]),El=at(b[i+2]),H=at(b[i+4]);return {S,l1:S.distanceTo(El),l2:El.distanceTo(H)}});
+ const L=joints[0].l1,step=L/6,hull=model.hull??=vrmHull(root,b,step);
+ // how far a point must move to get out of the body at its height (null if already clear)
+ const inside=c=>{const h=hull.get(Math.floor(c.y/step));if(!h)return null;const m=L*.14,a=Math.min(h[0],L*.95)+m,d=Math.min(c.z*face>0===face>0?h[1]:h[2],L*.85)+m,r=Math.hypot(c.x/a,c.z/d);
+  if(r>=1)return null;return r<.05?new T.Vector3(0,0,d*face):new T.Vector3(c.x,0,c.z).multiplyScalar(1/r-1)};
+ const clear=(J,u,f)=>{for(let n=0;n<5;n++){const El=J.S.clone().addScaledVector(u,J.l1);let push=inside(El);
+   if(push){u.copy(El.add(push).sub(J.S)).normalize();continue}
+   let hit=false;for(const k of [.5,1,1.35]){push=inside(El.clone().addScaledVector(f,J.l2*k));if(push){f.multiplyScalar(J.l2*k).add(push).normalize();hit=true}}
+   if(!hit)break}};
+ return (t,cute,w,which=0)=>{
   for(const j of [2,3,6,7])b[j].quaternion.copy(rest[j].q);
   if(!w)return 0;
-  const K=TALK_KEYS[cute?1:0];t%=6;let n=1;while(K[n][0]<t)n++;
+  const K=TALK_KEYS[cute?1:0][which];t%=6;let n=1;while(K[n][0]<t)n++;
   const A=K[n-1],B=K[n];let m=(t-A[0])/(B[0]-A[0]);m=m*m*(3-2*m);
   const mix=(x,y)=>x+(y-x)*m,beat=Math.sin(t*11);
   arms.forEach((a,i)=>{const p=TALK_ARMS[A[i+1]],q=TALK_ARMS[B[i+1]],v=p.map((x,c)=>mix(x,q[c]));
    if(A[i+1]===B[i+1]){if(B[i+1]==='up')v[4]+=beat*.18*(i?-1:1);if(B[i+1]==='wave')v[3]+=beat*.4}
    const dir=c=>new T.Vector3(v[c]*a.out,v[c+1],v[c+2]*face).normalize();
-   const up=new T.Quaternion().setFromUnitVectors(a.u,dir(0));set(i,up,w);
-   set(i+2,new T.Quaternion().setFromUnitVectors(a.f,dir(3).applyQuaternion(up.clone().invert())),w)});
+   const u=dir(0),f=dir(3);clear(joints[i],u,f);
+   const up=new T.Quaternion().setFromUnitVectors(a.u,u);set(i,up,w);
+   set(i+2,new T.Quaternion().setFromUnitVectors(a.f,f.applyQuaternion(up.clone().invert())),w)});
   const turn=(x,z)=>new T.Quaternion().setFromEuler(E.set(x*face,0,z*face));
   set(6,turn(mix(A[3],B[3]),mix(A[4],B[4])),w);set(7,turn(mix(A[5],B[5]),mix(A[6],B[6])),w);
-  return cute&&t>1.9&&t<3.7?Math.abs(Math.sin(t*7))*.035*w:0;
+  return cute&&[A[1],B[1]].some(x=>x==='cheek'||x==='cheer')?Math.abs(Math.sin(t*7))*.035*w:0;
  };
 }
 async function vrmDress(g,key,id,name,height,feet){
@@ -3095,7 +3114,7 @@ async function vrmDress(g,key,id,name,height,feet){
    made={url,root,rig,talker:vrmTalker(model,root),base:root.position.y,height};vrmBodies.set(key,made);
   }
   if(!g.parent)return;
-  const {root,rig,talker,base}=made;let weight=0,clip=0,cute=false;
+  const {root,rig,talker,base}=made;let weight=0,clip=0,cute=false,which=0;
   for(const c of g.children)c.visible=false; // hidden blocks stay as the tap target and fallback
   g.add(root);
   const last=g.position.clone();let phase=0,movedAt=-1e9,posedAt=0;const update=g.updateMatrixWorld;
@@ -3103,12 +3122,12 @@ async function vrmDress(g,key,id,name,height,feet){
    if(d>.002){if(d<1)phase+=d*14;movedAt=now;last.copy(this.position)}
    const talk=g.userData.talk,on=!reduced&&talk&&now<talk.until&&now-movedAt>150;
    if(now-posedAt>(on||weight?30:50)){
-    const dt=Math.min(.1,(now-posedAt)/1000);if(on){clip=(now-talk.t)/1000;cute=talk.cute}weight=Math.max(0,Math.min(1,weight+(on?dt:-dt)*4));posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
+    const dt=Math.min(.1,(now-posedAt)/1000);if(on){clip=(now-talk.t)/1000;cute=talk.cute;which=talk.n}weight=Math.max(0,Math.min(1,weight+(on?dt:-dt)*4));posedAt=now;const s=!reduced&&now-movedAt<150?Math.sin(phase)*.5:0;
     const a=Math.abs(s),idle=reduced?0:Math.sin(now/700+g.id);
     rig.forEach((pose,i)=>{if(!pose)return;if(i<4)return pose(i===0?s:i===1?-s:i===2?-s*.6:s*.6);
      if(i<6)return pose((i===4?-s:s)*.35,.08+a*.15+idle*.05);
      const f=(i-6)%15;pose(0,f>=12?.1:(.22+Math.floor(f/3)*.06+(f%3)*.08)+a*.2+idle*.07)});
-    root.position.y=base+(talker?.(clip,cute,weight)||0)*made.height}
+    root.position.y=base+(talker?.(clip,cute,weight,which)||0)*made.height}
    update.call(this,force)};
  }catch(e){console.warn('VRM resident failed',e);if(!vrmWarned){vrmWarned=true;notify('A resident model could not load.')}}
 }
