@@ -2892,7 +2892,7 @@ function liveFolk(){
   if(!a.line&&!a.rosie&&dist>CELL*14){const s=openNear(fp.x,fp.z,4);if(s.length){const [x,z]=pickOf(s);p.set(x,.06,z);a.path=null}}
   if(dist>3.8)a.met=false;a.g.visible=dist<CELL*8;
   if(!a.el.hidden){if(now>a.until)a.el.hidden=true;else type(a,now)}
-  if(!a.el.hidden){const k=a.g.userData.talk;if(!k||now>k.until)a.g.userData.talk={n:a.talkN=((a.talkN??(Math.random()*2|0))+1)%2,t:now,until:Math.max(a.until,now+6000),cute:!a.rosie&&!!kemiTalk()};else k.until=Math.max(k.until,a.until)}
+  if(!a.el.hidden){const k=a.g.userData.talk;if(!k||now>k.until)a.g.userData.talk={n:a.talkN=((a.talkN??(Math.random()*3|0))+1)%3,t:now,until:Math.max(a.until,now+6000),cute:!a.rosie&&!!kemiTalk()};else k.until=Math.max(k.until,a.until)}
    if(a.el.hidden&&a.more){if(dist<8.5&&sees(p,.8)){if(now>a.until+400){a.more=0;speak(a,now,true);nextTalk=a.until+500}}else if(now>a.until+1500)a.more=0}
    if(!a.el.hidden||a.more){turnTo(a.g,Math.atan2(fp.x-p.x,fp.z-p.z),dt);p.y=.06}
    else if(!a.rosie)stroll(a,dt,now);
@@ -3053,7 +3053,7 @@ function vrmRig(model,root){
  });
 }
 // Talking animation, keyframed from a reference clip: a normal and a cute (Keminomimi) version. 6s loop.
-const TALK_ARMS={"down":[0.18,-1,0,0.08,-1,0.12],"hip":[0.65,-0.75,-0.15,-0.75,-0.55,0.3],"front":[0.2,-1,0.15,-0.4,-0.7,0.6],"point":[0.35,-0.9,0.2,0.05,1,0.35],"offer":[0.35,-0.9,0.15,0.8,0.15,0.55],"up":[0.55,-0.8,0.15,0.35,0.75,0.55],"wide":[0.75,-0.6,0.2,0.65,-0.6,0.45],"chin":[0.12,-1,0.3,-0.35,0.9,0.35],"cheek":[0.35,-0.9,0.25,-0.2,1,0.3],"wave":[0.7,-0.5,0.2,0.45,1,0.2],"wing":[0.55,-0.85,0,0.85,-0.4,0.15],"clasp":[0.22,-1,0.3,-0.45,-0.7,0.55],"cross":[0.28,-0.95,0.35,-0.85,0.1,0.55],"think":[0.2,-0.9,0.45,-0.4,0.9,0.4],"idea":[0.45,-0.8,0.3,0.2,1,0.35],"cheer":[0.8,0.35,0.2,0.3,1,0.2],"heart":[0.35,-0.85,0.45,-0.75,0.35,0.55]},TALK_KEYS=[[[[0,"down","hip",0,0,0,0],[0.35,"front","hip",0,0,0,0],[0.65,"point","hip",-0.05,0.05,0,0],[1.1,"offer","hip",0,-0.08,0,0.04],[1.35,"offer","hip",0.08,-0.08,0,0.04],[1.7,"up","up",0,0,0,0],[2.1,"up","up",0.12,0.06,0.03,0],[2.6,"up","up",-0.04,-0.06,0,0],[3.1,"wide","wide",0.1,0,0.18,0],[3.6,"wide","wide",0,0,0.16,0],[4.1,"hip","hip",0,0.18,0.04,0],[4.7,"hip","hip",0.06,0.2,0.04,0],[5.3,"down","hip",0,0.05,0,0],[6,"down","hip",0,0,0,0]],[[0,"down","down",0,0,0,0],[0.7,"cross","think",0.08,0.14,0,0.03],[2.1,"cross","think",0.02,0.18,0,0.04],[2.6,"cross","idea",-0.1,0,0,0],[3.1,"cross","idea",0.12,0,0.03,0],[3.5,"cross","idea",-0.03,0,0,0],[4.1,"offer","offer",0.08,-0.1,0.08,-0.03],[5,"offer","offer",0,0.08,0.04,0.03],[6,"down","down",0,0,0,0]]],[[[0,"clasp","clasp",0,0.1,0,0.05],[0.6,"chin","clasp",0.05,0.22,0.04,0.06],[1.2,"wave","chin",0,-0.22,0,-0.07],[1.6,"wave","chin",0,-0.22,0,-0.07],[2,"cheek","cheek",0.05,0.25,0.05,0.07],[2.7,"cheek","cheek",0.05,-0.25,0.05,-0.07],[3.2,"wing","wing",-0.08,0.15,0.16,0],[3.7,"wing","wing",0,-0.12,0.14,0],[4.2,"chin","chin",0.1,-0.25,0.03,-0.06],[4.9,"chin","chin",0,-0.18,0,-0.04],[5.5,"clasp","clasp",0,0.1,0,0.05],[6,"clasp","clasp",0,0.1,0,0.05]],[[0,"clasp","clasp",0,0.1,0,0.05],[0.7,"cheer","cheer",-0.1,0.12,0,0.06],[1.4,"cheer","cheer",-0.1,-0.12,0,-0.06],[2.1,"cheer","cheer",-0.08,0.1,0,0.05],[2.8,"heart","heart",0.05,0.24,0.08,0.07],[3.9,"heart","heart",0.05,-0.24,0.08,-0.07],[4.6,"wave","clasp",0,-0.2,0,-0.05],[5.3,"wave","clasp",0,-0.2,0,-0.05],[6,"clasp","clasp",0,0.1,0,0.05]]]];
+const TALK_ARMS={"down":[0.18,-1,0,0.08,-1,0.12],"hip":[0.65,-0.75,-0.15,-0.75,-0.55,0.3],"front":[0.2,-1,0.15,-0.4,-0.7,0.6],"point":[0.35,-0.9,0.2,0.05,1,0.35],"offer":[0.35,-0.9,0.15,0.8,0.15,0.55],"up":[0.55,-0.8,0.15,0.35,0.75,0.55],"wide":[0.75,-0.6,0.2,0.65,-0.6,0.45],"chin":[0.12,-1,0.3,-0.35,0.9,0.35],"cheek":[0.35,-0.9,0.25,-0.2,1,0.3],"wave":[0.7,-0.5,0.2,0.45,1,0.2],"wing":[0.55,-0.85,0,0.85,-0.4,0.15],"clasp":[0.22,-1,0.3,-0.45,-0.7,0.55],"cross":[0.28,-0.95,0.35,-0.85,0.1,0.55],"think":[0.2,-0.9,0.45,-0.4,0.9,0.4],"idea":[0.45,-0.8,0.3,0.2,1,0.35],"cheer":[0.8,0.35,0.2,0.3,1,0.2],"heart":[0.35,-0.85,0.45,-0.75,0.35,0.55],"chest":[0.28,-0.95,0.25,-0.55,0.55,0.65],"sweep":[0.6,-0.65,0.35,0.9,-0.05,0.45],"mouth":[0.28,-0.8,0.5,-0.45,0.85,0.35],"paw":[0.3,-0.85,0.45,0.05,0.8,0.6],"pawHigh":[0.55,-0.35,0.55,0.1,1,0.4]},TALK_KEYS=[[[[0,"down","hip",0,0,0,0],[0.35,"front","hip",0,0,0,0],[0.65,"point","hip",-0.05,0.05,0,0],[1.1,"offer","hip",0,-0.08,0,0.04],[1.35,"offer","hip",0.08,-0.08,0,0.04],[1.7,"up","up",0,0,0,0],[2.1,"up","up",0.12,0.06,0.03,0],[2.6,"up","up",-0.04,-0.06,0,0],[3.1,"wide","wide",0.1,0,0.18,0],[3.6,"wide","wide",0,0,0.16,0],[4.1,"hip","hip",0,0.18,0.04,0],[4.7,"hip","hip",0.06,0.2,0.04,0],[5.3,"down","hip",0,0.05,0,0],[6,"down","hip",0,0,0,0]],[[0,"down","down",0,0,0,0],[0.7,"cross","think",0.08,0.14,0,0.03],[2.1,"cross","think",0.02,0.18,0,0.04],[2.6,"cross","idea",-0.1,0,0,0],[3.1,"cross","idea",0.12,0,0.03,0],[3.5,"cross","idea",-0.03,0,0,0],[4.1,"offer","offer",0.08,-0.1,0.08,-0.03],[5,"offer","offer",0,0.08,0.04,0.03],[6,"down","down",0,0,0,0]],[[0,"down","down",0,0,0,0],[0.7,"chest","down",0.06,0.08,0,0],[1.5,"chest","down",0.1,-0.05,0.02,0],[2.2,"sweep","down",0,-0.1,0,0.06],[2.9,"sweep","sweep",-0.08,0,0,0],[3.6,"hip","mouth",-0.14,0.1,-0.05,0],[3.9,"hip","mouth",0.08,0.12,0.05,0],[4.2,"hip","mouth",-0.1,0.12,-0.04,0],[4.5,"hip","mouth",0.08,0.1,0.05,0],[5.3,"down","offer",0,0,0,0],[6,"down","down",0,0,0,0]]],[[[0,"clasp","clasp",0,0.1,0,0.05],[0.6,"chin","clasp",0.05,0.22,0.04,0.06],[1.2,"wave","chin",0,-0.22,0,-0.07],[1.6,"wave","chin",0,-0.22,0,-0.07],[2,"cheek","cheek",0.05,0.25,0.05,0.07],[2.7,"cheek","cheek",0.05,-0.25,0.05,-0.07],[3.2,"wing","wing",-0.08,0.15,0.16,0],[3.7,"wing","wing",0,-0.12,0.14,0],[4.2,"chin","chin",0.1,-0.25,0.03,-0.06],[4.9,"chin","chin",0,-0.18,0,-0.04],[5.5,"clasp","clasp",0,0.1,0,0.05],[6,"clasp","clasp",0,0.1,0,0.05]],[[0,"clasp","clasp",0,0.1,0,0.05],[0.7,"cheer","cheer",-0.1,0.12,0,0.06],[1.4,"cheer","cheer",-0.1,-0.12,0,-0.06],[2.1,"cheer","cheer",-0.08,0.1,0,0.05],[2.8,"heart","heart",0.05,0.24,0.08,0.07],[3.9,"heart","heart",0.05,-0.24,0.08,-0.07],[4.6,"wave","clasp",0,-0.2,0,-0.05],[5.3,"wave","clasp",0,-0.2,0,-0.05],[6,"clasp","clasp",0,0.1,0,0.05]],[[0,"paw","paw",0,0.1,0,0],[0.6,"pawHigh","paw",0,0.24,0,0.07],[1.2,"paw","pawHigh",0,-0.24,0,-0.07],[1.8,"pawHigh","paw",0,0.24,0,0.07],[2.4,"paw","pawHigh",0,-0.24,0,-0.07],[3.1,"wing","wing",-0.05,0.1,0,0],[4.4,"wing","wing",-0.05,-0.1,0,0],[5,"pawHigh","pawHigh",0.06,0.2,0.08,0.04],[5.6,"pawHigh","pawHigh",0.06,-0.2,0.08,-0.04],[6,"paw","paw",0,0.1,0,0]]]];
 function vrmHull(root,b,step){
  const arm=new Set(),hull=new Map(),v=new T.Vector3();[b[0],b[1]].forEach(o=>o.traverse(c=>arm.add(c)));
  root.traverse(o=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const g=o.geometry,ix=g.index,J=g.attributes.skinIndex,W=g.attributes.skinWeight;
@@ -3080,21 +3080,28 @@ function vrmTalker(model,root){
    if(push){u.copy(El.add(push).sub(J.S)).normalize();continue}
    let hit=false;for(const k of [.5,1,1.35]){push=inside(El.clone().addScaledVector(f,J.l2*k));if(push){f.multiplyScalar(J.l2*k).add(push).normalize();hit=true}}
    if(!hit)break}};
+ // if the two hands get close (fingers included), each one is held on its own side
+ const apart=(d)=>{for(let n=0;n<4;n++){
+   const H=d.map(({u,f},i)=>{const J=joints[i],El=J.S.clone().addScaledVector(u,J.l1);return {El,pts:[1,1.35,1.75].map(k=>El.clone().addScaledVector(f,J.l2*k))}});
+   if(!H[0].pts.some(p=>H[1].pts.some(q=>p.distanceTo(q)<L*.5)))return;
+   H.forEach(({El,pts},i)=>{const out=arms[i].out,low=Math.min(...pts.map(p=>p.x*out));if(low<L*.24){const W=pts[0];W.x+=out*(L*.24-low);d[i].f.copy(W.sub(El)).normalize()}})}};
  return (t,cute,w,which=0)=>{
   for(const j of [2,3,6,7])b[j].quaternion.copy(rest[j].q);
-  if(!w)return 0;
+  if(!w){root.rotation.y=0;return 0}
   const K=TALK_KEYS[cute?1:0][which];t%=6;let n=1;while(K[n][0]<t)n++;
   const A=K[n-1],B=K[n];let m=(t-A[0])/(B[0]-A[0]);m=m*m*(3-2*m);
   const mix=(x,y)=>x+(y-x)*m,beat=Math.sin(t*11);
-  arms.forEach((a,i)=>{const p=TALK_ARMS[A[i+1]],q=TALK_ARMS[B[i+1]],v=p.map((x,c)=>mix(x,q[c]));
+  const d=arms.map((a,i)=>{const p=TALK_ARMS[A[i+1]],q=TALK_ARMS[B[i+1]],v=p.map((x,c)=>mix(x,q[c]));
    if(A[i+1]===B[i+1]){if(B[i+1]==='up')v[4]+=beat*.18*(i?-1:1);if(B[i+1]==='wave')v[3]+=beat*.4}
    const dir=c=>new T.Vector3(v[c]*a.out,v[c+1],v[c+2]*face).normalize();
-   const u=dir(0),f=dir(3);clear(joints[i],u,f);
-   const up=new T.Quaternion().setFromUnitVectors(a.u,u);set(i,up,w);
+   const u=dir(0),f=dir(3);clear(joints[i],u,f);return {u,f}});
+  apart(d);
+  d.forEach(({u,f},i)=>{const a=arms[i],up=new T.Quaternion().setFromUnitVectors(a.u,u);set(i,up,w);
    set(i+2,new T.Quaternion().setFromUnitVectors(a.f,f.applyQuaternion(up.clone().invert())),w)});
+  const spin=cute&&which===2&&t>3.1&&t<4.4?(t-3.1)/1.3:0;root.rotation.y=spin*spin*(3-2*spin)*Math.PI*2;
   const turn=(x,z)=>new T.Quaternion().setFromEuler(E.set(x*face,0,z*face));
   set(6,turn(mix(A[3],B[3]),mix(A[4],B[4])),w);set(7,turn(mix(A[5],B[5]),mix(A[6],B[6])),w);
-  return cute&&[A[1],B[1]].some(x=>x==='cheek'||x==='cheer')?Math.abs(Math.sin(t*7))*.035*w:0;
+  return cute&&[A[1],B[1]].some(x=>x==='cheek'||x==='cheer'||x==='pawHigh')?Math.abs(Math.sin(t*7))*.035*w:0;
  };
 }
 async function vrmDress(g,key,id,name,height,feet){
