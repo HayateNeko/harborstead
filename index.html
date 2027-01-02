@@ -2668,6 +2668,17 @@ function enterView(){
 }
 function exitView(){window.harborViewing=false;delete document.body.dataset.view;view.hidden=true;stick.style.display='none';scene.background=null;applyLighting();resize()}
 hvButton.onclick=enterView;view.querySelector('.hv-exit').onclick=exitView;
+/* Rosie's map pin: tap it to step into HarborView on the road closest to her */
+function rosieSpot(){const hall=townHall();if(visiting||!city.rosie?.here||!hall)return null;const [x,z]=tileXY(hall[0]),X=x*CELL,Z=z*CELL,d=p=>Math.hypot(p[0]-X,p[1]-Z);return openNear(X,Z,3).sort((a,b)=>d(a)-d(b))[0]||null}
+function visitRosie(){const at=rosieSpot();if(!at)return;enterView();
+ const d=p=>Math.hypot(p[0]-at[0],p[1]-at[1]),road=Object.keys(city.tiles).filter(k=>city.tiles[k].t==='road').map(k=>tileXY(k).map(n=>n*CELL)).filter(p=>d(p)>.1).sort((a,b)=>d(a)-d(b))[0];
+ if(road)[fp.x,fp.z]=road;fp.yaw=Math.atan2(fp.x-at[0],fp.z-at[1])}
+setInterval(()=>{const box=$('#markers'),old=box.querySelector('.rosie-pin'),at=rosieSpot();
+ if(!at){old?.remove();return}
+ if(old&&old.world[0]===at[0]&&old.world[2]===at[1])return;old?.remove();
+ const b=document.createElement('button');b.type='button';b.className='world-pin rosie-pin';b.textContent='📍 Rosie';b.setAttribute('aria-label','Visit Rosie in HarborView');
+ b.style.cssText='width:auto;height:auto;padding:7px 12px;border:2px solid #fff;border-radius:18px;background:#d94f7c;color:#fff;font-weight:800;white-space:nowrap;z-index:2';
+ b.world=[at[0],1.6,at[1]];b.onclick=visitRosie;box.append(b);positionPins()},500);
 view.onpointerdown=e=>{if(e.target.closest('button'))return;view.setPointerCapture(e.pointerId);
  const p={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
  if(e.pointerType!=='mouse'&&e.clientX<innerWidth/2){fp.move=p;Object.assign(stick.style,{display:'block',left:e.clientX+'px',top:e.clientY+'px'})}else fp.look=p};
